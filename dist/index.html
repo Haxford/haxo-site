@@ -300,21 +300,31 @@
   <script>
     (function () {
       var themeBtn = document.getElementById("theme");
-      if (themeBtn) themeBtn.addEventListener("click", function () {
-        var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-        document.documentElement.dataset.theme = next;
-        localStorage.setItem("haxo-theme", next);
-      });
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
-        var io = new IntersectionObserver(function (entries) {
+      var io = null;
+      var motionOk = !matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window;
+      function observeReveals() {
+        var els = document.querySelectorAll(".reveal");
+        if (!motionOk) {
+          els.forEach(function (el) { el.classList.add("in"); });
+          return;
+        }
+        if (!io) io = new IntersectionObserver(function (entries) {
           entries.forEach(function (e) {
             if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
           });
         }, { threshold: 0.12 });
-        document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
-      } else {
-        document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
+        // Re-playing on every theme switch: drop .in, reflow, observe again.
+        els.forEach(function (el) { el.classList.remove("in"); });
+        void document.body.offsetHeight;
+        els.forEach(function (el) { io.observe(el); });
       }
+      if (themeBtn) themeBtn.addEventListener("click", function () {
+        var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem("haxo-theme", next);
+        observeReveals();
+      });
+      observeReveals();
       var cmd = "curl -fsSL https://haxo.haxford.dev/install.sh | bash";
       ["copy", "copy2"].forEach(function (id) {
         var btn = document.getElementById(id);
