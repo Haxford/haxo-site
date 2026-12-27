@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Haxo — a terminal coding agent</title>
+  <meta name="description" content="A terminal coding agent with per-project model selection, plan and build modes, and resumable sessions.">
+  <style>
+    :root {
+      --bg: #0d1117; --fg: #e6edf3; --muted: #8b949e; --border: #30363d;
+      --accent: #7ee787; --card: #161b22;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 48px 24px 80px; }
+    h1 { font-size: 2.6rem; margin: 0 0 8px; letter-spacing: -0.02em; }
+    h1 .cursor { color: var(--accent); }
+    .tagline { color: var(--muted); font-size: 1.15rem; margin: 0 0 32px; }
+    .install {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px 20px; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+      overflow-x: auto; white-space: nowrap;
+    }
+    .install .prompt { color: var(--accent); user-select: none; }
+    .hint { color: var(--muted); font-size: 0.85rem; margin: 8px 0 40px; }
+    .shot { border: 1px solid var(--border); border-radius: 8px; width: 100%; display: block; margin-bottom: 48px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 48px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; }
+    .card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    h2 { font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+    .links a { color: var(--accent); text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+    .links .dim { color: var(--muted); }
+    code { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.9em; }
+    a { color: var(--fg); }
+    footer { margin-top: 56px; color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>haxo<span class="cursor">▌</span></h1>
+    <p class="tagline">A terminal coding agent with per-project model selection, plan and build modes, and resumable sessions.</p>
+
+    <div class="install"><span class="prompt">$ </span>curl -fsSL https://haxford.github.io/haxo-site/install.sh | bash</div>
+    <p class="hint">macOS and Linux. The installer verifies the SHA-256 checksum and installs to <code>~/.local/bin</code>.</p>
+
+    <img class="shot" src="terminal.svg" alt="Haxo asking for approval before editing a file, with the proposed change and permission scope visible">
+
+    <div class="grid">
+      <div class="card"><h3>Any model, per project</h3><p>Hosted providers or a local Ollama or llama.cpp server. Haxo remembers the choice per directory.</p></div>
+      <div class="card"><h3>Plan, then build</h3><p>Explore in plan mode with edits locked, switch to build when you're ready to change things.</p></div>
+      <div class="card"><h3>Resumable sessions</h3><p>Every conversation persists as append-only JSONL. <code>haxo -c</code> picks up where you left off.</p></div>
+      <div class="card"><h3>Everything gated</h3><p>Every tool run passes the permission engine. Proposed edits show their diff before you approve.</p></div>
+    </div>
+
+    <h2>Links</h2>
+    <p class="links">
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+      <a href="https://github.com/Haxford/Haxo-Agent/releases">Releases</a>
+      <a href="https://github.com/Haxford/Haxo-Agent/blob/main/docs/usage.md">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent/blob/main/CHANGELOG.md">Changelog</a>
+      <span class="dim">MIT license</span>
+    </p>
+
+    <footer>Haxo is free software. It runs locally as a single process; bring your own model keys.</footer>
+  </main>
+</body>
+</html>
