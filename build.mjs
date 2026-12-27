@@ -8,6 +8,9 @@ const RAW = "https://raw.githubusercontent.com/Haxford/Haxo-Agent/main";
 const LATEST = "https://api.github.com/repos/Haxford/Haxo-Agent/releases/latest";
 
 const GROUPS = [
+  ["Get started", [
+    ["quickstart", "Quickstart"],
+  ]],
   ["Using haxo", [
     ["usage", "CLI and keyboard"],
     ["commands", "Commands"],
@@ -128,10 +131,24 @@ try {
 }
 
 // Docs index: grouped, like the README's documentation table.
-const groupsHtml = GROUPS.map(([group, pages]) => `
-  <h2>${group}</h2>
-  <ul>${pages.map(([s, label]) => `<li><a href="/docs/${s}/">${label}</a> — <code>${s.split("/").pop()}.md</code></li>`).join("")}</ul>
-`).join("");
+const groupsHtml = `
+  <h2>Find what you need</h2>
+  <table>
+    <tr><th>You want to</th><th>Start with</th></tr>
+    <tr><td>Install, connect a model, finish a first task</td><td><a href="/docs/quickstart/">Quickstart</a></td></tr>
+    <tr><td>Drive turns, switch modes, read the keyboard map</td><td><a href="/docs/usage/">Using haxo</a> · <a href="/docs/commands/">Commands</a></td></tr>
+    <tr><td>Resume, fork, or compact a conversation</td><td><a href="/docs/sessions/">Sessions</a> · <a href="/docs/session-format/">Session format</a></td></tr>
+    <tr><td>Connect providers, run local models, tune config</td><td><a href="/docs/providers/">Providers</a> · <a href="/docs/configuration/">Configuration</a> · <a href="/docs/environment-variables/">Environment variables</a></td></tr>
+    <tr><td>Understand what runs and what asks first</td><td><a href="/docs/permissions/">Permissions</a> · <a href="/docs/tools/">Tools</a> · <a href="/docs/security/">Security</a></td></tr>
+    <tr><td>Teach it skills, agents, and themes</td><td><a href="/docs/extending/">Extending</a></td></tr>
+    <tr><td>Read how it fits together</td><td><a href="/docs/architecture/">Architecture</a> · <a href="/docs/development/testing/">Testing</a> · <a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a></td></tr>
+    <tr><td>Fix a problem</td><td><a href="/docs/troubleshooting/">Troubleshooting</a></td></tr>
+  </table>
+  <h2>Every page</h2>
+  ${GROUPS.map(([group, pages]) => `
+  <h3>${group}</h3>
+  <ul>${pages.map(([s, label]) => `<li><a href="/docs/${s}/">${label}</a></li>`).join("")}</ul>
+`).join("")}`;
 
 // Landing page: bake the version badge in.
 const index = await readFile("index.html", "utf8");

@@ -6,153 +6,221 @@
   <title>Haxo — a terminal coding agent</title>
   <meta name="description" content="A terminal coding agent with per-project model selection, plan and build modes, and resumable sessions.">
   <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0d1117; --fg: #e6edf3; --muted: #8b949e; --border: #30363d;
-      --accent: #7ee787; --card: #161b22;
+      --accent: #7ee787; --card: #161b22; --serif: "Newsreader", Georgia, serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0; background: var(--bg); color: var(--fg);
-      font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    a { color: var(--accent); }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* nav */
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 0; font: 14px/1.5 var(--mono);
     }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 48px 24px 80px; }
-    h1 { font-size: 2.6rem; margin: 0 0 8px; letter-spacing: -0.02em; }
-    h1 .cursor { color: var(--accent); }
-    .tagline { color: var(--muted); font-size: 1.15rem; margin: 0 0 32px; }
+    nav .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--fg); font-weight: 600; text-decoration: none; }
+    nav .links a { color: var(--muted); text-decoration: none; margin-left: 22px; }
+    nav .links a:hover { color: var(--fg); }
+    .ver { color: var(--muted); text-decoration: none; border: 1px solid var(--border); border-radius: 99px; padding: 1px 9px; font-size: 12px; }
+    .ver:hover { color: var(--fg); border-color: var(--muted); }
+    .divider { width: 1px; height: 16px; background: var(--border); margin-left: 22px; }
+
+    /* hero */
+    .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; padding: 64px 0 88px; }
+    .hero h1 {
+      font: 500 3.4rem/1.12 var(--serif); letter-spacing: -0.015em; margin: 0 0 20px;
+    }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .hero .sub { color: var(--muted); font-size: 1.08rem; margin: 0 0 28px; max-width: 30rem; }
     .install {
-      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
-      padding: 16px 20px; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
-      overflow-x: auto; white-space: nowrap;
+      display: inline-block; background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 16px; font: 13.5px/1.5 var(--mono); white-space: nowrap;
     }
     .install .prompt { color: var(--accent); user-select: none; }
-    .hint { color: var(--muted); font-size: 0.85rem; margin: 8px 0 40px; }
-    .type-line {
-      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
-      padding: 12px 20px; margin-top: 10px;
-      font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
-      color: var(--muted); white-space: nowrap; overflow: hidden;
-    }
-    .type-line .prompt { color: var(--accent); user-select: none; }
-    .type-line .typed { color: var(--fg); }
-    @keyframes blink { 50% { opacity: 0; } }
-    .cursor { animation: blink 1.1s steps(1) infinite; }
-    .type-cursor { color: var(--accent); animation: blink 1s steps(1) infinite; }
-    @media (prefers-reduced-motion: reduce) {
-      .cursor, .type-cursor { animation: none; }
-    }
     .copy {
       float: right; margin-left: 16px; background: transparent; color: var(--muted);
       border: 1px solid var(--border); border-radius: 5px; padding: 2px 10px;
-      font: 12px/1.6 ui-monospace, "SF Mono", Menlo, monospace; cursor: pointer;
+      font: 12px/1.6 var(--mono); cursor: pointer;
     }
     .copy:hover { color: var(--fg); border-color: var(--muted); }
     .copied { color: var(--accent) !important; border-color: var(--accent) !important; }
-    nav {
-      display: flex; justify-content: space-between; align-items: center;
-      margin: -16px 0 56px; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+    .quickstart-link { display: inline-block; margin-top: 18px; color: var(--accent); text-decoration: none; font-size: 0.95rem; }
+    .quickstart-link:hover { text-decoration: underline; }
+
+    /* terminal window mockup */
+    .tw { background: #0a0d12; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,.45); font: 13px/1.75 var(--mono); }
+    .tw-bar { display: flex; gap: 7px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    .tw-dot { width: 11px; height: 11px; border-radius: 50%; background: #1f2630; }
+    .tw-body { padding: 18px; }
+    .tw .bar { background: rgba(56,139,253,.14); border-left: 3px solid #388bfd; padding: 6px 12px; margin-bottom: 14px; }
+    .tw .dim { color: var(--muted); }
+    .tw .g { color: var(--accent); }
+    .tw .pick { padding-left: 20px; text-indent: -14px; }
+    .tw .sep { border-top: 1px solid var(--border); margin: 12px 0; }
+    .tw .foot { display: flex; justify-content: space-between; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px; margin-top: 16px; }
+
+    /* feature strip: four across, pi.dev style */
+    .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; padding: 72px 0; }
+    .strip .icon { width: 30px; height: 30px; margin-bottom: 14px; }
+    .strip h3 { font: 600 1rem/1.4 ui-sans-serif, system-ui, sans-serif; margin: 0 0 8px; }
+    .strip p { color: var(--muted); font-size: 0.92rem; margin: 0; }
+
+    /* screenshot */
+    .shot { border: 1px solid var(--border); border-radius: 10px; width: 100%; display: block; }
+
+    /* alternating section */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding: 88px 0; }
+    .split h2 { font: 500 2.6rem/1.15 var(--serif); letter-spacing: -0.01em; margin: 0 0 18px; }
+    .split h2 em { font-style: italic; color: var(--accent); }
+    .split p { color: var(--muted); margin: 0 0 14px; }
+    .split p code, .hero code { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.9em; font-family: var(--mono); }
+    .split ul { color: var(--muted); padding-left: 20px; margin: 0; }
+    .split li { margin-bottom: 6px; }
+
+    /* closing */
+    .closing { text-align: center; padding: 110px 0 120px; }
+    .closing h2 { font: 500 3rem/1.15 var(--serif); margin: 0 0 30px; }
+    .closing h2 em { font-style: italic; color: var(--accent); }
+    .closing .quickstart-link { margin-top: 20px; }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(--muted); font-size: 0.85rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    footer a { color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .hero, .split { grid-template-columns: 1fr; gap: 36px; }
+      .strip { grid-template-columns: 1fr 1fr; gap: 32px; }
+      .hero h1, .closing h2 { font-size: 2.5rem; }
     }
-    nav .brand { color: var(--fg); font-weight: 600; text-decoration: none; }
-    nav .brand .cursor { font-size: 1em; }
-    nav .links a { color: var(--muted); text-decoration: none; margin-left: 20px; }
-    nav .links a:hover { color: var(--fg); }
-    nav .brand { display: inline-flex; align-items: center; gap: 8px; }
-    .ver { color: var(--muted); text-decoration: none; border: 1px solid var(--border); border-radius: 99px; padding: 1px 9px; font-size: 12px; }
-    .ver:hover { color: var(--fg); border-color: var(--muted); }
-    .shot { border: 1px solid var(--border); border-radius: 8px; width: 100%; display: block; margin-bottom: 48px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 48px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; }
-    .card h3 { margin: 0 0 6px; font-size: 1rem; }
-    .card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-    h2 { font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-    .links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
-    .links a { color: var(--accent); text-decoration: none; }
-    .links a:hover { text-decoration: underline; }
-    .links .dim { color: var(--muted); }
-    code { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.9em; }
-    a { color: var(--fg); }
-    footer { margin-top: 56px; color: var(--muted); font-size: 0.85rem; }
+    @media (max-width: 560px) { .strip { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
   </style>
 </head>
 <body>
   <main class="wrap">
     <nav>
-      <span class="brand"><img src="/logo.svg" width="22" height="22" alt="haxo logo"> haxo<span class="cursor">▌</span></span>
+      <a class="brand" href="/"><img src="/logo.svg" width="22" height="22" alt="haxo logo"> haxo<span style="color:var(--accent)">▌</span></a>
       <div class="links">
         <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">v0.2.0</a>
+        <a href="/docs/quickstart/">Quickstart</a>
         <a href="/docs/">Docs</a>
-        <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+        <a href="https://github.com/Haxford/Haxo-Agent/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/Haxford/Haxo-Agent">GitHub&nbsp;↗</a>
       </div>
     </nav>
-    <h1>haxo<span class="cursor">▌</span></h1>
-    <p class="tagline">A terminal coding agent with per-project model selection, plan and build modes, and resumable sessions.</p>
 
-    <div class="install"><button class="copy" id="copy" type="button">copy</button><span class="prompt">$ </span>curl -fsSL https://haxo.haxford.dev/install.sh | bash</div>
-    <div class="type-line"><span class="prompt">$ </span>haxo "<span class="typed" id="typed">explain src/index.ts</span>"<span class="type-cursor">▌</span></div>
-    <p class="hint">macOS and Linux. The installer verifies the SHA-256 checksum and installs to <code>~/.local/bin</code>.</p>
+    <div class="hero">
+      <div>
+        <h1>There are many coding agents. This one is <em>yours</em>.</h1>
+        <p class="sub">A minimal coding agent for your terminal. Per-project model selection, plan and build modes, sessions that resume from plain files — no account, no daemon.</p>
+        <div class="install"><button class="copy" id="copy" type="button">copy</button><span class="prompt">$ </span>curl -fsSL https://haxo.haxford.dev/install.sh | bash</div>
+        <br>
+        <a class="quickstart-link" href="/docs/quickstart/">Read the quickstart →</a>
+      </div>
+      <div class="tw" aria-hidden="true">
+        <div class="tw-bar"><span class="tw-dot"></span><span class="tw-dot"></span><span class="tw-dot"></span></div>
+        <div class="tw-body">
+          <div class="bar">switch this project to the local model</div>
+          <div><span class="g">●</span> models <span class="dim">— GET /v1/models · localhost:9931 → 9 models</span></div>
+          <div class="pick"><span class="g">›</span> ollama/qwen3-coder:30b</div>
+          <div class="pick dim">ollama/llama3.3:70b</div>
+          <div class="pick dim">openrouter/z-ai/glm-5.3-flash</div>
+          <div class="sep"></div>
+          <div><span class="g">△</span> edit .haxo/state.json <span class="dim">· awaiting approval</span></div>
+          <div class="dim">ctrl+o expand preview</div>
+          <div>Matching this turn · this file</div>
+          <div><span class="g">[a]</span> allow once  <span class="g">[l]</span> allow matching  <span style="color:#f85149">[d]</span> deny</div>
+          <div class="foot"><span>~/acme</span><span>ollama/qwen3-coder:30b · build</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="strip">
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#7ee787" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9l4 3-4 3"/><path d="M12 15h6"/></svg>
+        <h3>Per-project models</h3>
+        <p>Pick a hosted model for one project and a local server for another. <span style="color:var(--fg)">/models</span> reads live lists from Ollama and llama.cpp and remembers your choice per directory.</p>
+      </div>
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#79c0ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <h3>Plan, then build</h3>
+        <p>Explore in plan mode with edits locked, switch to build when you're ready to change things. The prompt is colored by mode, so you always know which one you're in.</p>
+      </div>
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#f0883e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <h3>Permission-gated</h3>
+        <p>Every tool call passes the rule engine. Compound commands are judged clause by clause, and proposed edits show their diff and scope before you approve.</p>
+      </div>
+      <div>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#d2a8ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 012-2h14v14H6a2 2 0 00-2 2z"/><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/></svg>
+        <h3>Extends itself</h3>
+        <p>Skills, agents, and themes are plain files under <span style="color:var(--fg)">~/.haxo</span>. Ask haxo to write one — <span style="color:var(--fg)">/reload</span> makes it live in the running session.</p>
+      </div>
+    </div>
 
     <img class="shot" src="terminal.svg" alt="Haxo asking for approval before editing a file, with the proposed change and permission scope visible">
 
-    <div class="grid">
-      <div class="card"><h3>Any model, per project</h3><p>Hosted providers or a local Ollama or llama.cpp server. Haxo remembers the choice per directory.</p></div>
-      <div class="card"><h3>Plan, then build</h3><p>Explore in plan mode with edits locked, switch to build when you're ready to change things.</p></div>
-      <div class="card"><h3>Resumable sessions</h3><p>Every conversation persists as append-only JSONL. <code>haxo -c</code> picks up where you left off.</p></div>
-      <div class="card"><h3>Everything gated</h3><p>Every tool run passes the permission engine. Proposed edits show their diff before you approve.</p></div>
+    <div class="split">
+      <div class="tw" aria-hidden="true">
+        <div class="tw-bar"><span class="tw-dot"></span><span class="tw-dot"></span><span class="tw-dot"></span></div>
+        <div class="tw-body">
+          <div class="bar">/sessions</div>
+          <div class="pick"><span class="g">›</span> refactor update.ts checksum flow <span class="dim">5m ago</span></div>
+          <div class="pick dim">fix musl release matrix <span class="dim">3h ago</span></div>
+          <div class="pick dim">spike: bottom-pin the footer <span class="dim">2d ago</span></div>
+          <div class="foot"><span>enter resume</span><span>esc cancel</span></div>
+        </div>
+      </div>
+      <div>
+        <h2>Close the terminal. The work is still <em>there</em>.</h2>
+        <p>Every session is append-only JSONL — one file on disk is the whole state. No rewrite, no migration, no server holding it.</p>
+        <p><code>haxo -c</code> resumes the most recent session for this directory; <code>/sessions</code> opens a picker for any of them.</p>
+        <ul>
+          <li>Forking a conversation is copying a file — try two approaches, keep both.</li>
+          <li>Queued prompts survive an interrupt; up-arrow pulls one back for editing.</li>
+          <li>Compaction keeps long sessions inside the context window.</li>
+        </ul>
+      </div>
     </div>
 
-    <h2>Links</h2>
-    <p class="links">
-      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
-      <a href="https://github.com/Haxford/Haxo-Agent/releases">Releases</a>
-      <a href="https://github.com/Haxford/Haxo-Agent/blob/main/docs/usage.md">Docs</a>
-      <a href="https://github.com/Haxford/Haxo-Agent/blob/main/CHANGELOG.md">Changelog</a>
-      <span class="dim">MIT license</span>
-    </p>
+    <div class="closing">
+      <h2>Start small. Make it <em>yours</em>.</h2>
+      <div class="install"><button class="copy" id="copy2" type="button">copy</button><span class="prompt">$ </span>curl -fsSL https://haxo.haxford.dev/install.sh | bash</div>
+      <br>
+      <a class="quickstart-link" href="/docs/quickstart/">Read the quickstart →</a>
+    </div>
 
-    <footer>Haxo is free software. It runs locally as a single process; bring your own model keys.</footer>
+    <footer>
+      <span>Haxo is free software under the <a href="https://github.com/Haxford/Haxo-Agent/blob/main/LICENSE">MIT license</a>. It runs locally as a single process; bring your own model keys.</span>
+      <span><a href="/docs/">Docs</a> · <a href="https://github.com/Haxford/Haxo-Agent/releases/latest">Releases</a> · <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a></span>
+    </footer>
   </main>
   <script>
     (function () {
-      var copyBtn = document.getElementById("copy");
-      if (copyBtn) {
-        copyBtn.addEventListener("click", function () {
-          var cmd = "curl -fsSL https://haxo.haxford.dev/install.sh | bash";
+      var cmd = "curl -fsSL https://haxo.haxford.dev/install.sh | bash";
+      ["copy", "copy2"].forEach(function (id) {
+        var btn = document.getElementById(id);
+        if (!btn) return;
+        btn.addEventListener("click", function () {
           (navigator.clipboard ? navigator.clipboard.writeText(cmd) : Promise.reject())
             .catch(function () {})
             .finally(function () {
-              copyBtn.textContent = "copied ✓";
-              copyBtn.classList.add("copied");
+              btn.textContent = "copied ✓";
+              btn.classList.add("copied");
               setTimeout(function () {
-                copyBtn.textContent = "copy";
-                copyBtn.classList.remove("copied");
+                btn.textContent = "copy";
+                btn.classList.remove("copied");
               }, 1600);
             });
         });
-      }
-      var prompts = [
-        "explain src/index.ts",
-        "where does a request enter this project?",
-        "review the staged diff",
-        "write a test for the retry loop",
-        "switch this project to the local model",
-      ];
-      var el = document.getElementById("typed");
-      if (!el) return;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        el.textContent = prompts[0];
-        return;
-      }
-      var line = 0, len = 0, deleting = false;
-      function tick() {
-        var text = prompts[line];
-        len += deleting ? -1 : 1;
-        el.textContent = text.slice(0, len);
-        var wait = deleting ? 28 : 55;
-        if (!deleting && len === text.length) { wait = 2200; deleting = true; }
-        else if (deleting && len === 0) { deleting = false; line = (line + 1) % prompts.length; wait = 500; }
-        setTimeout(tick, wait);
-      }
-      tick();
+      });
     })();
   </script>
 </body>
