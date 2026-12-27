@@ -156,7 +156,7 @@
 </ul>
 <p><code>trust</code> is a reserved key under <code>permission</code>, not a tool name; it never participates in rule matching. Blocks from the global, project, and project-local layers are additive. With no <code>trust</code> block — or one that names no paths and no commands — auto mode behaves exactly as it always has. Trust has no effect in <code>build</code> or <code>plan</code> mode.</p>
 <h2>Rules</h2>
-<p>Rules live under <code>permission</code> in <a href="https://github.com/Haxford/Haxo-Agent/blob/main/configuration.md">config</a>. A tool maps to either a blanket action or a pattern record:</p>
+<p>Rules live under <code>permission</code> in <a href="/docs/configuration/">config</a>. A tool maps to either a blanket action or a pattern record:</p>
 <pre><code class="language-json">{
   &quot;permission&quot;: {
     &quot;read&quot;: &quot;allow&quot;,
@@ -200,7 +200,7 @@
 <td><code>ask</code></td>
 </tr>
 </tbody></table>
-<p>In <code>plan</code> mode the read-only set — <code>read</code>, <code>glob</code>, <code>grep</code>, <code>todoread</code>, <code>todowrite</code>, <strong>and</strong> <code>webfetch</code> — is allowed outright; see <a href="https://github.com/Haxford/Haxo-Agent/blob/main/tools.md#webfetch">Tools</a> for why fetching counts as read-only.</p>
+<p>In <code>plan</code> mode the read-only set — <code>read</code>, <code>glob</code>, <code>grep</code>, <code>todoread</code>, <code>todowrite</code>, <strong>and</strong> <code>webfetch</code> — is allowed outright; see <a href="/docs/tools/#webfetch">Tools</a> for why fetching counts as read-only.</p>
 <h2>Compound bash commands</h2>
 <p>A <code>bash</code> subject may hold a chain like <code>git status &amp;&amp; rm -rf /</code>. haxo splits it on every command boundary (<code>&amp;&amp;</code>, <code>||</code>, <code>;</code>, <code>|</code>, <code>|&amp;</code>, <code>&amp;</code>, newlines, and the grouping/substitution forms <code>( ) { }</code> <code>$( )</code>), respecting quotes. <strong>Every part must be permitted; the strictest verdict wins.</strong> A rule written for the first command never vouches for the second.</p>
 <p>Wrapper commands — <code>timeout</code>, <code>time</code>, <code>nice</code>, <code>nohup</code>, <code>stdbuf</code>, <code>noglob</code> — are stripped along with their arguments before matching, so <code>timeout 30 npm test</code> is judged as <code>npm test</code>. Leading <code>VAR=value</code> assignments are stripped too. Environment runners (<code>npx</code>, <code>docker exec</code>, <code>mise exec</code>, <code>devbox run</code>) are <strong>not</strong> stripped — stripping them would let <code>Bash(devbox run *)</code> stand in for <code>devbox run rm -rf .</code>.</p>
@@ -223,10 +223,10 @@ rg sha1sum sha256sum shasum sort stat tail tr tree type uname uniq wc which whoa
 <p>Anything containing shell-control characters (<code>; &amp; | \</code> $ ( ) { } &lt; &gt; newline return \ !<code>) is **never** read-only, however safe the first word looks — </code>ls; rm -rf /<code>starts with</code>ls`.</p>
 <h2>Next</h2>
 <ul>
-<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/tools.md">Tools</a> - what each gated tool actually does.</li>
-<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/commands.md">Commands</a> - the <code>/mode</code> command and its keybinding.</li>
-<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/security.md">Security</a> - the broader trust model.</li>
-<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/configuration.md">Configuration</a> - where <code>permission</code> rules live.</li>
+<li><a href="/docs/tools/">Tools</a> - what each gated tool actually does.</li>
+<li><a href="/docs/commands/">Commands</a> - the <code>/mode</code> command and its keybinding.</li>
+<li><a href="/docs/security/">Security</a> - the broader trust model.</li>
+<li><a href="/docs/configuration/">Configuration</a> - where <code>permission</code> rules live.</li>
 </ul>
 
     </article>

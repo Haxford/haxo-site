@@ -64,7 +64,8 @@ function relink(slug, html) {
       if (hash === "#documentation") return "](/docs/)";
       return `](/${hash})`;
     }
-    if (p.endsWith(".md") && DOCS_ROOTS.has(p.split("/")[0])) return `](/docs/${p.replace(/\.md$/, "")}/${hash})`;
+    const clean = p.replace(/\.md$/, "");
+    if (p.endsWith(".md") && DOCS_ROOTS.has(clean.split("/")[0])) return `](/docs/${clean}/${hash})`;
     if (/\.(svg|png|jpg|gif)$/.test(p)) return `](${RAW}/docs/${p})`;
     return `](${GITHUB}/blob/main/${p}${hash})`;
   });

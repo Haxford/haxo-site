@@ -134,8 +134,8 @@
 <td>Machine-local overrides. Keep this file out of version control.</td>
 </tr>
 </tbody></table>
-<p>A fourth file is config-adjacent but not a config layer: <code>.haxo/state.json</code>, written when you pick a model in the <code>/models</code> picker so the choice survives restarts. It holds <code>{ &quot;model&quot;: &quot;provider/model&quot; }</code> only — see <a href="https://github.com/Haxford/Haxo-Agent/blob/main/usage.md#model-resolution">model resolution</a> for where it sits in the precedence order.</p>
-<p>Three standing-context files are read verbatim and prepended to the system prompt: <code>~/.haxo/init.md</code>, the project&#39;s <code>AGENTS.md</code> and <code>./.haxocontext</code>. See <a href="https://github.com/Haxford/Haxo-Agent/blob/main/usage.md#context-files">Using haxo → context files</a>.</p>
+<p>A fourth file is config-adjacent but not a config layer: <code>.haxo/state.json</code>, written when you pick a model in the <code>/models</code> picker so the choice survives restarts. It holds <code>{ &quot;model&quot;: &quot;provider/model&quot; }</code> only — see <a href="/docs/usage/#model-resolution">model resolution</a> for where it sits in the precedence order.</p>
+<p>Three standing-context files are read verbatim and prepended to the system prompt: <code>~/.haxo/init.md</code>, the project&#39;s <code>AGENTS.md</code> and <code>./.haxocontext</code>. See <a href="/docs/usage/#context-files">Using haxo → context files</a>.</p>
 <h2>Merge rules</h2>
 <ul>
 <li><strong>Scalars</strong> (<code>model</code>, <code>maxTurns</code>, <code>autoCompactAt</code>): later layer wins outright.</li>
@@ -186,7 +186,7 @@
 <td><code>model</code></td>
 <td>string</td>
 <td>—</td>
-<td><code>&quot;provider/model&quot;</code> spec. <code>-m</code>/<code>--model</code>, the named agent and the project&#39;s saved model win over it, and <code>HAXO_MODEL</code> is the last fallback. There is no built-in default. See <a href="https://github.com/Haxford/Haxo-Agent/blob/main/usage.md#model-resolution">model resolution</a>.</td>
+<td><code>&quot;provider/model&quot;</code> spec. <code>-m</code>/<code>--model</code>, the named agent and the project&#39;s saved model win over it, and <code>HAXO_MODEL</code> is the last fallback. There is no built-in default. See <a href="/docs/usage/#model-resolution">model resolution</a>.</td>
 </tr>
 <tr>
 <td><code>providers</code></td>
@@ -198,13 +198,13 @@
 <td><code>permission</code></td>
 <td>object</td>
 <td>—</td>
-<td><a href="https://github.com/Haxford/Haxo-Agent/blob/main/permissions.md#rules">Permission rules</a>.</td>
+<td><a href="/docs/permissions/#rules">Permission rules</a>.</td>
 </tr>
 <tr>
 <td><code>permission.trust</code></td>
 <td>object</td>
 <td>—</td>
-<td>Scopes what <code>auto</code> mode may do without a prompt. Blocks from several config layers add together. See <a href="https://github.com/Haxford/Haxo-Agent/blob/main/permissions.md#scoped-trust">Permissions → scoped trust</a>.</td>
+<td>Scopes what <code>auto</code> mode may do without a prompt. Blocks from several config layers add together. See <a href="/docs/permissions/#scoped-trust">Permissions → scoped trust</a>.</td>
 </tr>
 <tr>
 <td><code>maxTurns</code></td>
@@ -216,13 +216,13 @@
 <td><code>autoCompactAt</code></td>
 <td>number</td>
 <td><code>0.9</code></td>
-<td>Auto-compact when context usage exceeds this fraction (0–1). See <a href="https://github.com/Haxford/Haxo-Agent/blob/main/sessions.md#compaction">Sessions → compaction</a>.</td>
+<td>Auto-compact when context usage exceeds this fraction (0–1). See <a href="/docs/sessions/#compaction">Sessions → compaction</a>.</td>
 </tr>
 <tr>
 <td><code>theme</code></td>
 <td>string</td>
 <td>—</td>
-<td>Name of a theme in <code>~/.haxo/themes</code>. The <code>HAXO_THEME</code> env var overrides it. See <a href="https://github.com/Haxford/Haxo-Agent/blob/main/extending.md#4-themes">Extending → themes</a>.</td>
+<td>Name of a theme in <code>~/.haxo/themes</code>. The <code>HAXO_THEME</code> env var overrides it. See <a href="/docs/extending/#4-themes">Extending → themes</a>.</td>
 </tr>
 </tbody></table>
 <h3><code>providers</code> entries</h3>
@@ -246,19 +246,19 @@
 <td>Explicit model IDs to keep alongside discovered entries in <code>/models</code>.</td>
 </tr>
 </tbody></table>
-<p>Use a <a href="https://github.com/Haxford/Haxo-Agent/blob/main/providers.md#built-in-providers">built-in provider</a> with the protocol your server expects. You can add model IDs and override the endpoint. A new provider name requires a runtime adapter.</p>
+<p>Use a <a href="/docs/providers/#built-in-providers">built-in provider</a> with the protocol your server expects. You can add model IDs and override the endpoint. A new provider name requires a runtime adapter.</p>
 <h2>Environment variables</h2>
-<p>haxo reads a handful of runtime variables (<code>HAXO_MODEL</code>, <code>HAXO_DATA_DIR</code>, <code>OPENCODE_AUTH_PATH</code>, <code>CODEX_HOME</code>, …) plus one key per provider. The full reference lives in <a href="https://github.com/Haxford/Haxo-Agent/blob/main/environment-variables.md">Environment variables</a>.</p>
+<p>haxo reads a handful of runtime variables (<code>HAXO_MODEL</code>, <code>HAXO_DATA_DIR</code>, <code>OPENCODE_AUTH_PATH</code>, <code>CODEX_HOME</code>, …) plus one key per provider. The full reference lives in <a href="/docs/environment-variables/">Environment variables</a>.</p>
 <h2>Security</h2>
 <p>Prefer the environment or opencode&#39;s auth store for API keys. A <code>providers.&lt;name&gt;.apiKey</code> in <code>haxo.json</code> ships the secret into the repo if committed. If you must use a config key, add <code>haxo.json</code> to <code>.gitignore</code> — or better, keep keys out of project config entirely and let the env-var / opencode-store fallback handle them.</p>
 <p>Keep <code>.haxo/settings.local.json</code> out of version control and inspect it before running Haxo in an unfamiliar checkout. The interactive approval prompt only remembers matches during the current turn.</p>
 <h2>Next</h2>
 <ul>
-<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/providers.md">Providers</a> - the auth precedence and per-provider keys.</li>
-<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/permissions.md">Permissions</a> - the <code>permission</code> block in detail.</li>
-<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/security.md">Security</a> - credential storage guidance and startup warnings.</li>
-<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/environment-variables.md">Environment variables</a> - the env-var reference.</li>
-<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/sessions.md">Sessions</a> - <code>HAXO_DATA_DIR</code> and the storage layout.</li>
+<li><a href="/docs/providers/">Providers</a> - the auth precedence and per-provider keys.</li>
+<li><a href="/docs/permissions/">Permissions</a> - the <code>permission</code> block in detail.</li>
+<li><a href="/docs/security/">Security</a> - credential storage guidance and startup warnings.</li>
+<li><a href="/docs/environment-variables/">Environment variables</a> - the env-var reference.</li>
+<li><a href="/docs/sessions/">Sessions</a> - <code>HAXO_DATA_DIR</code> and the storage layout.</li>
 </ul>
 
     </article>

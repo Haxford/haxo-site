@@ -108,7 +108,7 @@
   </aside>
     <article>
     <h1>Session format</h1>
-<p>haxo persists sessions as append-only JSONL under a per-project directory. This page specifies the on-disk format; <a href="https://github.com/Haxford/Haxo-Agent/blob/main/sessions.md">Sessions</a> covers resume, fork, and compaction behavior.</p>
+<p>haxo persists sessions as append-only JSONL under a per-project directory. This page specifies the on-disk format; <a href="/docs/sessions/">Sessions</a> covers resume, fork, and compaction behavior.</p>
 <h2>File layout</h2>
 <pre><code>&lt;data root&gt;/projects/&lt;base64url(cwd)&gt;/sessions/&lt;session-id&gt;.jsonl         transcript
 &lt;data root&gt;/projects/&lt;base64url(cwd)&gt;/sessions/&lt;session-id&gt;.meta.json     metadata
@@ -259,7 +259,7 @@
 </code></pre>
 <p>The title starts as <code>&quot;Untitled session&quot;</code> and becomes the first 60 characters of the session&#39;s first prompt. <code>/sessions</code> sorts by <code>time.updated</code>. A missing or corrupt meta file degrades gracefully — the transcript still loads; only picker metadata is lost.</p>
 <h2>Todos file</h2>
-<p><code>&lt;id&gt;.todos.json</code> holds <code>{ &quot;todos&quot;: [{ &quot;id&quot;, &quot;content&quot;, &quot;status&quot; }] }</code> with status <code>pending</code>, <code>in_progress</code>, or <code>completed</code>. Written by <a href="https://github.com/Haxford/Haxo-Agent/blob/main/tools.md#todowrite--todoread"><code>todowrite</code></a>, loaded lazily on resume, absent for fresh sessions.</p>
+<p><code>&lt;id&gt;.todos.json</code> holds <code>{ &quot;todos&quot;: [{ &quot;id&quot;, &quot;content&quot;, &quot;status&quot; }] }</code> with status <code>pending</code>, <code>in_progress</code>, or <code>completed</code>. Written by <a href="/docs/tools/#todowrite--todoread"><code>todowrite</code></a>, loaded lazily on resume, absent for fresh sessions.</p>
 <h2>Forking</h2>
 <p><code>forkSession</code> copies every transcript line and the meta under a new uuid, rewriting <code>sessionID</code> on each message and cloning each part. The copy is titled <code>&quot;&lt;original&gt; (fork)&quot;</code>; its todo tracking starts fresh. The original is untouched.</p>
 
