@@ -7,6 +7,9 @@ import { marked } from "marked";
 const RAW = "https://raw.githubusercontent.com/Haxford/Haxo-Agent/main";
 const LATEST = "https://api.github.com/repos/Haxford/Haxo-Agent/releases/latest";
 
+// contributor-facing ADR: built and linked, but kept out of the sidebar.
+const HIDDEN = [["decisions/agent-runtime", "Decision: agent runtime"]];
+
 const GROUPS = [
   ["Get started", [
     ["quickstart", "Quickstart"],
@@ -31,10 +34,9 @@ const GROUPS = [
     ["session-format", "Session format"],
     ["development/testing", "Testing"],
     ["development/security-audit", "Security audit"],
-    ["decisions/agent-runtime", "Decision: agent runtime"],
   ]],
 ];
-const ALL = GROUPS.flatMap(([, pages]) => pages);
+const ALL = [...GROUPS.flatMap(([, pages]) => pages), ...HIDDEN];
 
 async function fetchText(url, tries = 4) {
   for (let i = 1; i <= tries; i++) {
@@ -130,6 +132,13 @@ function page(slug, title, body) {
     article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
     footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
     @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+    @media (max-width: 640px) {
+      .wrap { padding: 16px 18px; }
+      nav.top { padding: 14px 18px; }
+      article h1 { font-size: 1.5rem; }
+      article table { display: block; overflow-x: auto; }
+      .ver { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -184,7 +193,7 @@ const groupsHtml = `
     <tr><td>Connect providers, run local models, tune config</td><td><a href="/docs/providers/">Providers</a> · <a href="/docs/configuration/">Configuration</a> · <a href="/docs/environment-variables/">Environment variables</a></td></tr>
     <tr><td>Understand what runs and what asks first</td><td><a href="/docs/permissions/">Permissions</a> · <a href="/docs/tools/">Tools</a> · <a href="/docs/security/">Security</a></td></tr>
     <tr><td>Teach it skills, agents, and themes</td><td><a href="/docs/extending/">Extending</a></td></tr>
-    <tr><td>Read how it fits together</td><td><a href="/docs/architecture/">Architecture</a> · <a href="/docs/development/testing/">Testing</a> · <a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a></td></tr>
+    <tr><td>Read how it fits together</td><td><a href="/docs/architecture/">Architecture</a> · <a href="/docs/development/testing/">Testing</a></td></tr>
     <tr><td>Fix a problem</td><td><a href="/docs/troubleshooting/">Troubleshooting</a></td></tr>
   </table>
   <h2>Every page</h2>
