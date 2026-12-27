@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sessions · haxo docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+  <style>
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color: var(--accent); }
+    nav.top { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 24px; font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace; }
+    nav.top .brand { color:var(--fg); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    nav.top .links a { color:var(--muted); text-decoration:none; margin-left:20px; }
+    nav.top .links a:hover { color:var(--fg); }
+    .ver { border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-size:12px; }
+    .ver:hover { color:var(--fg) !important; }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+    aside { font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace; position:sticky; top:24px; align-self:start; }
+    aside .group { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:11px; margin:18px 0 6px; }
+    aside a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+    aside a:hover { color:var(--fg); }
+    aside a.here { color:var(--accent); }
+    article { min-width:0; }
+    article h1 { font-size:1.9rem; letter-spacing:-0.02em; margin-top:0; }
+    article h2 { border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:2.2em; }
+    article table { border-collapse:collapse; width:100%; margin:1em 0; }
+    article th, article td { border:1px solid var(--border); padding:6px 12px; text-align:left; font-size:0.92em; }
+    article th { background:var(--card); }
+    article code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.9em; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+    article pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+    article pre code { border:none; padding:0; background:none; }
+    article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
+    footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
+    @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <span class="brand"><img src="/logo.svg" width="22" height="22" alt=""> haxo</span> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <div class="links">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <aside>
+    <p class="group">Using haxo</p>
+    <a href="/docs/usage/">CLI and keyboard</a>
+<a href="/docs/commands/">Commands</a>
+<a class="here" href="#">Sessions</a>
+<a href="/docs/troubleshooting/">Troubleshooting</a>
+  
+    <p class="group">Setting up a project</p>
+    <a href="/docs/providers/">Providers</a>
+<a href="/docs/configuration/">Configuration</a>
+<a href="/docs/environment-variables/">Environment variables</a>
+<a href="/docs/tools/">Tools</a>
+<a href="/docs/extending/">Skills and extensions</a>
+<a href="/docs/permissions/">Permissions</a>
+<a href="/docs/security/">Security and network access</a>
+  
+    <p class="group">Internals</p>
+    <a href="/docs/architecture/">Architecture</a>
+<a href="/docs/session-format/">Session format</a>
+<a href="/docs/development/testing/">Testing</a>
+<a href="/docs/development/security-audit/">Security audit</a>
+<a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a>
+  </aside>
+    <article>
+    <h1>Sessions</h1>
+<p>haxo persists every session as append-only JSONL under a per-project directory. Sessions resume and fork without rewriting history — a later line with the same message id supersedes the earlier one on load.</p>
+<h2>Storage layout</h2>
+<p>The data root resolves in this order:</p>
+<ol>
+<li><code>$HAXO_DATA_DIR</code></li>
+<li><code>$XDG_DATA_HOME/haxo</code></li>
+<li><code>~/.local/share/haxo</code></li>
+</ol>
+<p>Under it:</p>
+<pre><code>&lt;data&gt;/projects/&lt;base64url(cwd)&gt;/sessions/&lt;session-id&gt;.jsonl
+&lt;data&gt;/projects/&lt;base64url(cwd)&gt;/sessions/&lt;session-id&gt;.meta.json
+</code></pre>
+<p>The <code>base64url(cwd)</code> slug makes sessions per-project — <code>/sessions</code> only shows sessions from the current working directory. Each session has:</p>
+<ul>
+<li><code>&lt;id&gt;.jsonl</code> — the transcript. One JSON line per message snapshot; multiple snapshots of the same message id may appear (the loop appends a new line as the assistant message grows), and the last one wins on load.</li>
+<li><code>&lt;id&gt;.meta.json</code> — <code>{id, title, directory, time:{created,updated}}</code>.</li>
+</ul>
+<p>A per-file promise queue guarantees append ordering across concurrent writes. <code>loadHistory</code> replays the transcript, deduplicates by message id, keeps the last-written version of each, and preserves first-appearance order. Corrupt lines are skipped.</p>
+<h2>Resume</h2>
+<p>Three ways to open an existing session:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>haxo -c</code> / <code>--continue</code></td>
+<td>Resume the most recent session for this directory.</td>
+</tr>
+<tr>
+<td><code>haxo -s &lt;id&gt;</code> / <code>--session &lt;id&gt;</code></td>
+<td>Resume a specific session by id.</td>
+</tr>
+<tr>
+<td><code>/sessions</code> (TUI)</td>
+<td>Browse this project’s sessions, newest first. Type part of a title or ID to filter, move with ↑ and ↓, then press Enter to resume or Esc to cancel.</td>
+</tr>
+</tbody></table>
+<p>If <code>-c</code> finds no session, or <code>-s &lt;id&gt;</code> does not exist, haxo starts a fresh session.</p>
+<h2>Fork</h2>
+<p><code>forkSession</code> copies a session&#39;s transcript and meta under a new uuid, rewriting the <code>sessionID</code> on every message and cloning every part. The forked session is titled <code>&quot;&lt;original&gt; (fork)&quot;</code>. The fork is a full independent session — it can be resumed and extended without affecting the original.</p>
+<p>Fork is a programmatic API in <code>src/session/store.ts</code> today; there is no <code>/fork</code> slash command yet. A forked session&#39;s read/todo tracking is fresh (the fork gets a new session id, so in-process tracking state does not leak across).</p>
+<h2>Compaction</h2>
+<p>When the conversation approaches the context window, haxo summarizes everything older than the tail and keeps <code>[summary, …tail]</code>. The summary is a synthetic user message whose text starts with <code>[compacted summary of earlier conversation]</code>.</p>
+<h3>Auto-compaction</h3>
+<p>Before every turn, the loop checks context pressure (the latest real <code>usage.input</code> from history, falling back to a chars÷4 estimate). When <code>pressure &gt; limit * autoCompactAt</code> <strong>and</strong> the conversation is longer than the tail (default 2 messages), it:</p>
+<ol>
+<li>Summarizes the conversation with the active model.</li>
+<li>Replaces the working conversation with <code>[summary, ...tail(2), finalUserMessage]</code>.</li>
+<li>Emits the summary as a <code>message.updated</code> event so the host persists it. The summary has a deterministic id (<code>compaction-&lt;sessionID&gt;</code>) so a later compaction replaces it rather than stacking.</li>
+</ol>
+<p><code>limit</code> comes from the static context table in <code>src/agent/context.ts</code>. <code>autoCompactAt</code> defaults to <code>0.9</code> and is configurable. Failure is never fatal — if the summarization call fails, the run continues with the un-compacted history.</p>
+<h3>Manual compaction</h3>
+<p><code>/compact</code> runs <code>compactConversation</code> on the current history, emits the summary, and sets <code>history = [summary, ...history.slice(-2)]</code>. The TUI store is reset to the new history. Repeated <code>/compact</code> does not stack summaries — each one summarizes the current (already-compacted) history.</p>
+<h2>Tools, retry, and the loop</h2>
+<p>The agent loop is one <code>streamText</code> call per turn. After a turn whose steps included tool calls, results are appended and another turn runs. The loop ends on <code>end_turn</code>, <code>aborted</code> (user Esc), <code>max_turns</code>, <code>permission_denied</code>, or <code>error</code>.</p>
+<p>Retry is classifier-driven (not the AI SDK&#39;s own <code>maxRetries</code>, which is set to 0): transient failures (429 without a quota marker, 5xx, network resets, timeouts) retry with exponential backoff (2s → 4s → 8s, capped at 60s, ±25% jitter). Quota/billing errors (<code>insufficient_quota</code>, <code>payment required</code>, <code>out of credit</code>) fail fast — they cannot succeed until a human tops up the account. A server <code>Retry-After</code> header wins outright. Retry only happens before any output has been emitted; once the user has seen a token, the turn is not retried.</p>
+<h2>Next</h2>
+<ul>
+<li><a href="/docs/sessions/session-format/">Session format</a> - the JSONL schema, entry types, and load semantics.</li>
+<li><a href="/docs/sessions/architecture/">Architecture</a> - the loop, events, and store in one diagram.</li>
+<li><a href="/docs/sessions/configuration/">Configuration</a> - <code>autoCompactAt</code> and <code>maxTurns</code>.</li>
+</ul>
+
+    </article>
+  </div>
+  <footer>Haxo is free software under the MIT license. <a href="https://github.com/Haxford/Haxo-Agent">Source on GitHub</a>.</footer>
+</body>
+</html>

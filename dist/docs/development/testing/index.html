@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testing · haxo docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+  <style>
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color: var(--accent); }
+    nav.top { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 24px; font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace; }
+    nav.top .brand { color:var(--fg); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    nav.top .links a { color:var(--muted); text-decoration:none; margin-left:20px; }
+    nav.top .links a:hover { color:var(--fg); }
+    .ver { border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-size:12px; }
+    .ver:hover { color:var(--fg) !important; }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+    aside { font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace; position:sticky; top:24px; align-self:start; }
+    aside .group { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:11px; margin:18px 0 6px; }
+    aside a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+    aside a:hover { color:var(--fg); }
+    aside a.here { color:var(--accent); }
+    article { min-width:0; }
+    article h1 { font-size:1.9rem; letter-spacing:-0.02em; margin-top:0; }
+    article h2 { border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:2.2em; }
+    article table { border-collapse:collapse; width:100%; margin:1em 0; }
+    article th, article td { border:1px solid var(--border); padding:6px 12px; text-align:left; font-size:0.92em; }
+    article th { background:var(--card); }
+    article code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.9em; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+    article pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+    article pre code { border:none; padding:0; background:none; }
+    article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
+    footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
+    @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <span class="brand"><img src="/logo.svg" width="22" height="22" alt=""> haxo</span> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <div class="links">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <aside>
+    <p class="group">Using haxo</p>
+    <a href="/docs/usage/">CLI and keyboard</a>
+<a href="/docs/commands/">Commands</a>
+<a href="/docs/sessions/">Sessions</a>
+<a href="/docs/troubleshooting/">Troubleshooting</a>
+  
+    <p class="group">Setting up a project</p>
+    <a href="/docs/providers/">Providers</a>
+<a href="/docs/configuration/">Configuration</a>
+<a href="/docs/environment-variables/">Environment variables</a>
+<a href="/docs/tools/">Tools</a>
+<a href="/docs/extending/">Skills and extensions</a>
+<a href="/docs/permissions/">Permissions</a>
+<a href="/docs/security/">Security and network access</a>
+  
+    <p class="group">Internals</p>
+    <a href="/docs/architecture/">Architecture</a>
+<a href="/docs/session-format/">Session format</a>
+<a class="here" href="#">Testing</a>
+<a href="/docs/development/security-audit/">Security audit</a>
+<a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a>
+  </aside>
+    <article>
+    <h1>Testing</h1>
+<p>haxo is tested with <a href="https://bun.sh/docs/cli/test">Bun&#39;s built-in test runner</a>. This page covers how the suite is organized, how to run part of it, and how to keep a test away from your own configuration.</p>
+<h2>Running tests</h2>
+<p>From the repository root:</p>
+<pre><code class="language-bash">bun test                              # the whole suite
+bun test tests/permission.test.ts     # one file
+bun test -t &quot;compound&quot;                # tests whose name matches a regular expression
+bun run typecheck                     # must pass before a change is complete
+</code></pre>
+<h2>How the suite is organized</h2>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>tests/*.test.ts</code></td>
+<td>One file per area: the agent loop, each tool, the permission engine, the TUI, sessions, configuration, extensions.</td>
+</tr>
+<tr>
+<td><code>tests/security-audit.test.ts</code>, <code>tests/security-audit-round2.test.ts</code></td>
+<td>One test per fixed security finding, written as the attack it prevents. <a href="/docs/development/testing/security-audit/">The security audit</a> lists the findings.</td>
+</tr>
+<tr>
+<td><code>tests/fixtures/</code></td>
+<td>Fake MCP servers used by the MCP client tests.</td>
+</tr>
+<tr>
+<td><code>tests/helpers/ink.ts</code></td>
+<td>A deterministic Ink renderer for TUI tests. It sets the terminal width and height itself, so a TUI test does not depend on the terminal that runs it.</td>
+</tr>
+<tr>
+<td><code>src/budget/request.test.ts</code></td>
+<td>Tests placed next to the code they cover. This is the exception: the request-budget calculator is a prototype that lives outside the directories <code>AGENTS.md</code> assigns.</td>
+</tr>
+</tbody></table>
+<h2>Keeping a test isolated</h2>
+<p>Tests read and write real files. Without isolation a test can read your skills, your extensions or your saved sessions, and a failing test can change them.</p>
+<ul>
+<li><strong>Set <code>HAXO_HOME</code> to a temporary directory</strong> in any test that touches skills, extensions, themes, named agents or <code>init.md</code>. It moves the whole <code>~/.haxo</code> tree. Save the previous value, set it in <code>beforeEach</code>, and restore it in <code>afterEach</code>. <code>tests/agents.test.ts</code> shows the pattern.</li>
+<li><strong>Set <code>AGENT_SKILLS_HOME</code> when the test can see <code>~/.agents/skills</code>.</strong> haxo also scans that directory for Agent Skills shared with other harnesses, so a machine with real skills installed leaks them into the test. <code>tests/extend.test.ts</code> and <code>tests/wiring.test.ts</code> set it alongside <code>HAXO_HOME</code>.</li>
+<li><strong>Set <code>HAXO_DATA_DIR</code> to a temporary directory</strong> in any test that opens or resumes a session, so it does not list or change sessions saved for the current directory.</li>
+<li><strong>Inject the network.</strong> Pass a fake provider or a custom <code>fetch</code> to the code under test. A test must not call a model provider.</li>
+<li><strong>Create project files in a temporary directory</strong>, never in the repository.</li>
+</ul>
+<h2>What a passing suite does not show</h2>
+<ul>
+<li><strong>No live model is involved.</strong> The suite checks the loop against scripted provider responses. It says nothing about the quality of a model&#39;s answers.</li>
+<li><strong>Context limits are defaults.</strong> <code>src/agent/context.ts</code> returns a fixed limit for each provider and model family. A local model served through a custom endpoint may have a smaller window than the default.</li>
+<li><strong>Results are from one machine.</strong> The full-suite counts quoted in project records, such as the 1002 tests in 44 files recorded on 2026-12-24, come from one run on one machine. They are a baseline for comparing later changes, not a guarantee.</li>
+</ul>
+<h2>Type checking</h2>
+<p><code>bun run typecheck</code> runs <code>tsc --noEmit</code> over the strict TypeScript configuration in <code>tsconfig.json</code>. <code>AGENTS.md</code> rule 3 lists the settings most likely to affect a change, including type-only imports and unchecked index access.</p>
+
+    </article>
+  </div>
+  <footer>Haxo is free software under the MIT license. <a href="https://github.com/Haxford/Haxo-Agent">Source on GitHub</a>.</footer>
+</body>
+</html>

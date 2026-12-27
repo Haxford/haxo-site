@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuration · haxo docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+  <style>
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color: var(--accent); }
+    nav.top { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 24px; font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace; }
+    nav.top .brand { color:var(--fg); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    nav.top .links a { color:var(--muted); text-decoration:none; margin-left:20px; }
+    nav.top .links a:hover { color:var(--fg); }
+    .ver { border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-size:12px; }
+    .ver:hover { color:var(--fg) !important; }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+    aside { font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace; position:sticky; top:24px; align-self:start; }
+    aside .group { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:11px; margin:18px 0 6px; }
+    aside a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+    aside a:hover { color:var(--fg); }
+    aside a.here { color:var(--accent); }
+    article { min-width:0; }
+    article h1 { font-size:1.9rem; letter-spacing:-0.02em; margin-top:0; }
+    article h2 { border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:2.2em; }
+    article table { border-collapse:collapse; width:100%; margin:1em 0; }
+    article th, article td { border:1px solid var(--border); padding:6px 12px; text-align:left; font-size:0.92em; }
+    article th { background:var(--card); }
+    article code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.9em; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+    article pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+    article pre code { border:none; padding:0; background:none; }
+    article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
+    footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
+    @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <span class="brand"><img src="/logo.svg" width="22" height="22" alt=""> haxo</span> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <div class="links">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <aside>
+    <p class="group">Using haxo</p>
+    <a href="/docs/usage/">CLI and keyboard</a>
+<a href="/docs/commands/">Commands</a>
+<a href="/docs/sessions/">Sessions</a>
+<a href="/docs/troubleshooting/">Troubleshooting</a>
+  
+    <p class="group">Setting up a project</p>
+    <a href="/docs/providers/">Providers</a>
+<a class="here" href="#">Configuration</a>
+<a href="/docs/environment-variables/">Environment variables</a>
+<a href="/docs/tools/">Tools</a>
+<a href="/docs/extending/">Skills and extensions</a>
+<a href="/docs/permissions/">Permissions</a>
+<a href="/docs/security/">Security and network access</a>
+  
+    <p class="group">Internals</p>
+    <a href="/docs/architecture/">Architecture</a>
+<a href="/docs/session-format/">Session format</a>
+<a href="/docs/development/testing/">Testing</a>
+<a href="/docs/development/security-audit/">Security audit</a>
+<a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a>
+  </aside>
+    <article>
+    <h1>Configuration</h1>
+<p>Haxo loads three JSON files in order. Later files take priority. Permission rules merge by pattern and provider settings merge by provider name.</p>
+<h2>Config files</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Path</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Global</td>
+<td><code>~/.config/haxo/haxo.json</code> (or <code>$XDG_CONFIG_HOME/haxo/haxo.json</code>)</td>
+<td>User-wide defaults.</td>
+</tr>
+<tr>
+<td>Project</td>
+<td><code>./haxo.json</code></td>
+<td>Project defaults. Keep credentials out of this file.</td>
+</tr>
+<tr>
+<td>Project-local</td>
+<td><code>./.haxo/settings.local.json</code></td>
+<td>Machine-local overrides. Keep this file out of version control.</td>
+</tr>
+</tbody></table>
+<p>A fourth file is config-adjacent but not a config layer: <code>.haxo/state.json</code>, written when you pick a model in the <code>/models</code> picker so the choice survives restarts. It holds <code>{ &quot;model&quot;: &quot;provider/model&quot; }</code> only — see <a href="/docs/configuration/usage/#model-resolution">model resolution</a> for where it sits in the precedence order.</p>
+<p>Three standing-context files are read verbatim and prepended to the system prompt: <code>~/.haxo/init.md</code>, the project&#39;s <code>AGENTS.md</code> and <code>./.haxocontext</code>. See <a href="/docs/configuration/usage/#context-files">Using haxo → context files</a>.</p>
+<h2>Merge rules</h2>
+<ul>
+<li><strong>Scalars</strong> (<code>model</code>, <code>maxTurns</code>, <code>autoCompactAt</code>): later layer wins outright.</li>
+<li><strong><code>providers</code></strong> — a later entry for a provider replaces that provider&#39;s entire settings object. A project entry for <code>openrouter</code> can hide a globally saved key even if it only sets <code>models</code>. Other providers keep their settings.</li>
+<li><strong><code>permission</code></strong>: merged per-pattern — a local file that names a single <code>bash</code> pattern does not replace every <code>bash</code> rule from a lower layer. Two pattern records merge pattern by pattern; a bare action (<code>&quot;bash&quot;: &quot;deny&quot;</code>) replaces the whole entry for that tool.</li>
+</ul>
+<h2>Full schema</h2>
+<pre><code class="language-json">{
+  &quot;model&quot;: &quot;anthropic/claude-sonnet-5&quot;,
+  &quot;providers&quot;: {
+    &quot;openrouter&quot;: {
+      &quot;apiKey&quot;: &quot;sk-or-...&quot;,
+      &quot;baseURL&quot;: &quot;https://openrouter.ai/api/v1&quot;,
+      &quot;models&quot;: [&quot;deepseek/deepseek-chat-v3.1&quot;, &quot;anthropic/claude-sonnet-5&quot;, &quot;openai/gpt-5.2&quot;]
+    }
+  },
+  &quot;permission&quot;: {
+    &quot;read&quot;: &quot;allow&quot;,
+    &quot;write&quot;: &quot;ask&quot;,
+    &quot;edit&quot;: &quot;ask&quot;,
+    &quot;bash&quot;: {
+      &quot;git status&quot;: &quot;allow&quot;,
+      &quot;git diff *&quot;: &quot;allow&quot;,
+      &quot;rm *&quot;: &quot;deny&quot;,
+      &quot;*&quot;: &quot;ask&quot;
+    },
+    &quot;trust&quot;: {
+      &quot;paths&quot;: [&quot;src/**&quot;],
+      &quot;commands&quot;: [&quot;bun test&quot;, &quot;git status&quot;]
+    }
+  },
+  &quot;maxTurns&quot;: 100,
+  &quot;autoCompactAt&quot;: 0.9,
+  &quot;theme&quot;: &quot;violet&quot;
+}
+</code></pre>
+<h3>Fields</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>model</code></td>
+<td>string</td>
+<td>—</td>
+<td><code>&quot;provider/model&quot;</code> spec. <code>-m</code>/<code>--model</code>, the named agent and the project&#39;s saved model win over it, and <code>HAXO_MODEL</code> is the last fallback. There is no built-in default. See <a href="/docs/configuration/usage/#model-resolution">model resolution</a>.</td>
+</tr>
+<tr>
+<td><code>providers</code></td>
+<td>object</td>
+<td>—</td>
+<td>Per-provider overrides. See below.</td>
+</tr>
+<tr>
+<td><code>permission</code></td>
+<td>object</td>
+<td>—</td>
+<td><a href="/docs/configuration/permissions/#rules">Permission rules</a>.</td>
+</tr>
+<tr>
+<td><code>permission.trust</code></td>
+<td>object</td>
+<td>—</td>
+<td>Scopes what <code>auto</code> mode may do without a prompt. Blocks from several config layers add together. See <a href="/docs/configuration/permissions/#scoped-trust">Permissions → scoped trust</a>.</td>
+</tr>
+<tr>
+<td><code>maxTurns</code></td>
+<td>number</td>
+<td><code>100</code></td>
+<td>Max loop turns per prompt before the run stops with reason <code>max_turns</code>.</td>
+</tr>
+<tr>
+<td><code>autoCompactAt</code></td>
+<td>number</td>
+<td><code>0.9</code></td>
+<td>Auto-compact when context usage exceeds this fraction (0–1). See <a href="/docs/configuration/sessions/#compaction">Sessions → compaction</a>.</td>
+</tr>
+<tr>
+<td><code>theme</code></td>
+<td>string</td>
+<td>—</td>
+<td>Name of a theme in <code>~/.haxo/themes</code>. The <code>HAXO_THEME</code> env var overrides it. See <a href="/docs/configuration/extending/#4-themes">Extending → themes</a>.</td>
+</tr>
+</tbody></table>
+<h3><code>providers</code> entries</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>apiKey</code></td>
+<td>API key for this provider. Overrides the env var and opencode-store fallback.</td>
+</tr>
+<tr>
+<td><code>baseURL</code></td>
+<td>Custom endpoint — for proxies, gateways, or self-hosted OpenAI-compatible servers.</td>
+</tr>
+<tr>
+<td><code>models</code></td>
+<td>Explicit model IDs to keep alongside discovered entries in <code>/models</code>.</td>
+</tr>
+</tbody></table>
+<p>Use a <a href="/docs/configuration/providers/#built-in-providers">built-in provider</a> with the protocol your server expects. You can add model IDs and override the endpoint. A new provider name requires a runtime adapter.</p>
+<h2>Environment variables</h2>
+<p>haxo reads a handful of runtime variables (<code>HAXO_MODEL</code>, <code>HAXO_DATA_DIR</code>, <code>OPENCODE_AUTH_PATH</code>, <code>CODEX_HOME</code>, …) plus one key per provider. The full reference lives in <a href="/docs/configuration/environment-variables/">Environment variables</a>.</p>
+<h2>Security</h2>
+<p>Prefer the environment or opencode&#39;s auth store for API keys. A <code>providers.&lt;name&gt;.apiKey</code> in <code>haxo.json</code> ships the secret into the repo if committed. If you must use a config key, add <code>haxo.json</code> to <code>.gitignore</code> — or better, keep keys out of project config entirely and let the env-var / opencode-store fallback handle them.</p>
+<p>Keep <code>.haxo/settings.local.json</code> out of version control and inspect it before running Haxo in an unfamiliar checkout. The interactive approval prompt only remembers matches during the current turn.</p>
+<h2>Next</h2>
+<ul>
+<li><a href="/docs/configuration/providers/">Providers</a> - the auth precedence and per-provider keys.</li>
+<li><a href="/docs/configuration/permissions/">Permissions</a> - the <code>permission</code> block in detail.</li>
+<li><a href="/docs/configuration/security/">Security</a> - credential storage guidance and startup warnings.</li>
+<li><a href="/docs/configuration/environment-variables/">Environment variables</a> - the env-var reference.</li>
+<li><a href="/docs/configuration/sessions/">Sessions</a> - <code>HAXO_DATA_DIR</code> and the storage layout.</li>
+</ul>
+
+    </article>
+  </div>
+  <footer>Haxo is free software under the MIT license. <a href="https://github.com/Haxford/Haxo-Agent">Source on GitHub</a>.</footer>
+</body>
+</html>

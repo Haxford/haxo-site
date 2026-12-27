@@ -18,15 +18,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      # install.sh is fetched from the Haxo repo at deploy time, so the
-      # installer this site serves can never drift from the source of truth.
-      - name: sync installer
-        run: |
-          curl -fsSL -o install.sh \
-            https://raw.githubusercontent.com/Haxford/Haxo-Agent/main/install.sh
-          test "$(head -1 install.sh)" = "#!/usr/bin/env bash"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      # build.mjs fetches the installer and docs pages from Haxo-Agent main
+      # and bakes the latest release tag into the version badge — the site
+      # can never drift from the source of truth.
+      - run: bun install --frozen-lockfile
+      - run: bun run build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4

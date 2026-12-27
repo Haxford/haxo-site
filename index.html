@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Haxo — a terminal coding agent</title>
   <meta name="description" content="A terminal coding agent with per-project model selection, plan and build modes, and resumable sessions.">
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
   <style>
     :root {
       --bg: #0d1117; --fg: #e6edf3; --muted: #8b949e; --border: #30363d;
@@ -55,6 +56,9 @@
     nav .brand .cursor { font-size: 1em; }
     nav .links a { color: var(--muted); text-decoration: none; margin-left: 20px; }
     nav .links a:hover { color: var(--fg); }
+    nav .brand { display: inline-flex; align-items: center; gap: 8px; }
+    .ver { color: var(--muted); text-decoration: none; border: 1px solid var(--border); border-radius: 99px; padding: 1px 9px; font-size: 12px; }
+    .ver:hover { color: var(--fg); border-color: var(--muted); }
     .shot { border: 1px solid var(--border); border-radius: 8px; width: 100%; display: block; margin-bottom: 48px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 48px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; }
@@ -73,9 +77,10 @@
 <body>
   <main class="wrap">
     <nav>
-      <a class="brand" href="/">haxo<span class="cursor">▌</span></a>
+      <span class="brand"><img src="/logo.svg" width="22" height="22" alt="haxo logo"> haxo<span class="cursor">▌</span></span>
       <div class="links">
-        <a href="https://github.com/Haxford/Haxo-Agent/blob/main/docs/usage.md">Docs</a>
+        <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+        <a href="/docs/">Docs</a>
         <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
       </div>
     </nav>

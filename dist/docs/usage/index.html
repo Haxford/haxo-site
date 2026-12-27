@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Using haxo · haxo docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+  <style>
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color: var(--accent); }
+    nav.top { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 24px; font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace; }
+    nav.top .brand { color:var(--fg); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    nav.top .links a { color:var(--muted); text-decoration:none; margin-left:20px; }
+    nav.top .links a:hover { color:var(--fg); }
+    .ver { border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-size:12px; }
+    .ver:hover { color:var(--fg) !important; }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+    aside { font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace; position:sticky; top:24px; align-self:start; }
+    aside .group { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:11px; margin:18px 0 6px; }
+    aside a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+    aside a:hover { color:var(--fg); }
+    aside a.here { color:var(--accent); }
+    article { min-width:0; }
+    article h1 { font-size:1.9rem; letter-spacing:-0.02em; margin-top:0; }
+    article h2 { border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:2.2em; }
+    article table { border-collapse:collapse; width:100%; margin:1em 0; }
+    article th, article td { border:1px solid var(--border); padding:6px 12px; text-align:left; font-size:0.92em; }
+    article th { background:var(--card); }
+    article code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.9em; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+    article pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+    article pre code { border:none; padding:0; background:none; }
+    article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
+    footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
+    @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <span class="brand"><img src="/logo.svg" width="22" height="22" alt=""> haxo</span> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <div class="links">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <aside>
+    <p class="group">Using haxo</p>
+    <a class="here" href="#">CLI and keyboard</a>
+<a href="/docs/commands/">Commands</a>
+<a href="/docs/sessions/">Sessions</a>
+<a href="/docs/troubleshooting/">Troubleshooting</a>
+  
+    <p class="group">Setting up a project</p>
+    <a href="/docs/providers/">Providers</a>
+<a href="/docs/configuration/">Configuration</a>
+<a href="/docs/environment-variables/">Environment variables</a>
+<a href="/docs/tools/">Tools</a>
+<a href="/docs/extending/">Skills and extensions</a>
+<a href="/docs/permissions/">Permissions</a>
+<a href="/docs/security/">Security and network access</a>
+  
+    <p class="group">Internals</p>
+    <a href="/docs/architecture/">Architecture</a>
+<a href="/docs/session-format/">Session format</a>
+<a href="/docs/development/testing/">Testing</a>
+<a href="/docs/development/security-audit/">Security audit</a>
+<a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a>
+  </aside>
+    <article>
+    <h1>Using haxo</h1>
+<p>This page covers the CLI, interactive mode, context files, and non-interactive use. For what you see on screen during a first run, see <a href="/#first-run">First run</a>.</p>
+<h2>CLI reference</h2>
+<pre><code>haxo [prompt...]          Start a session, optionally with an initial prompt
+haxo -c                   Resume the most recent session for this directory
+haxo -s &lt;session-id&gt;      Resume a specific session
+haxo -p &quot;&lt;prompt&gt;&quot;        Print mode: non-interactive, streams to stdout
+haxo update               Check and install the latest prebuilt binary
+
+Options:
+  -m, --model &lt;spec&gt;         provider/model (default: last used for this project, else config)
+      --agent &lt;name&gt;         Named agent from .haxo/agents/ or ~/.haxo/agents/
+      --mode &lt;mode&gt;          build | auto | plan  (default: build)
+  -p, --print                Non-interactive print mode
+  -c, --continue             Resume latest session
+  -s, --session &lt;id&gt;         Resume session by id
+  -v, --version              Show the installed version
+  -h, --help                 Show help
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li>Unquoted prompt words are joined with spaces. Use <code>--</code> before a prompt that starts with a flag, as in <code>haxo -- --help is missing from the guide</code>. Only <code>haxo update</code> by itself runs the updater.</li>
+<li>Unknown flags and invalid modes exit with code 2. The modes are <code>build</code>, <code>auto</code> and <code>plan</code>. See <a href="/docs/usage/permissions/">Permissions</a>.</li>
+<li>Interactive mode requires a TTY. Piping stdout without <code>-p</code> exits with code 2 and a hint to use print mode.</li>
+</ul>
+<h2>Model resolution</h2>
+<p>The active model is resolved in this order, first match wins:</p>
+<ol>
+<li><code>-m</code> / <code>--model</code> on the command line (per-run override).</li>
+<li>The named agent&#39;s own <code>model</code> field, when <code>--agent</code> selects an agent that names one.</li>
+<li>The project&#39;s saved model in <code>.haxo/state.json</code> — written when you pick a model in the <code>/models</code> picker, so your choice survives restarts.</li>
+<li>The <code>model</code> field in the merged <a href="/docs/usage/configuration/">config</a>.</li>
+<li><code>HAXO_MODEL</code> in the environment.</li>
+</ol>
+<p>With no model configured, the terminal opens the provider picker. Type to filter, press Enter, save a key if prompted and select a model. A prompt passed on the command line stays in the composer until you send it. With a model already selected, Haxo sends that initial prompt on startup.</p>
+<p>Print mode requires a model and exits with code 2 if none is available. Pass <code>-m</code> in scripts that require a particular model.</p>
+<p>See <a href="/docs/usage/providers/">Providers</a> for the spec format and every built-in provider.</p>
+<h2>Interactive mode</h2>
+<p>The TUI has three regions:</p>
+<ul>
+<li><strong>Transcript</strong> — finalized messages render once; only the streaming tail re-renders.</li>
+<li><strong>Composer</strong> — the rule below the prompt names the permission mode. The color changes with the mode.</li>
+<li><strong>Status bar</strong> — project or branch and active model. Usage and cost appear when available.</li>
+</ul>
+<p>Key behaviors:</p>
+<ul>
+<li><strong>Enter</strong> sends, or selects from the slash popup: the six read-only menu commands (<code>/help</code>, <code>/models</code>, <code>/sessions</code>, <code>/connect</code>, <code>/skills</code>, <code>/agents</code>) open directly from the popup; anything else is only completed, and a second <code>Enter</code> runs it.</li>
+<li><strong>Esc</strong> denies a pending permission request, backs the model picker out one level, closes any open overlay, and only then aborts a running turn — see the precedence rules in <a href="/docs/usage/commands/#keybindings">Commands</a>.</li>
+<li><strong>Tab</strong> completes a suggestion without running it, or cycles permission mode when the composer is empty and idle.</li>
+<li>Prompt history is available with <code>↑</code>/<code>↓</code> in the composer.</li>
+<li>Slash commands autocomplete from <code>/</code> — see <a href="/docs/usage/commands/">Commands</a>.</li>
+</ul>
+<p>The first prompt of a session also names it: the title is set from the first 60 characters unless you resumed a titled session.</p>
+<h2>Context files</h2>
+<p>At startup haxo concatenates up to three standing-context files, in this order, and prepends them to every session:</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>File</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>~/.haxo/init.md</code></td>
+<td>Every project — how you work.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>AGENTS.md</code> in the current working directory</td>
+<td>This repository — the shared convention contract.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>.haxocontext</code> in the current working directory</td>
+<td>This checkout — local notes you would not commit.</td>
+</tr>
+</tbody></table>
+<p>Each file is plain Markdown without frontmatter and enters the system prompt verbatim — coding conventions, test commands, things to avoid. Missing, empty and unreadable files are skipped silently. There is no parent-directory search: if you start haxo in <code>packages/app</code>, haxo reads <code>packages/app/AGENTS.md</code>, not the repo root&#39;s.</p>
+<p><code>~/.haxo</code> can be moved with <code>HAXO_HOME</code> — see <a href="/docs/usage/environment-variables/">Environment variables</a>. The full guide, with examples and the reasoning behind the order, is <a href="/docs/usage/extending/#1-standing-context">Extending → standing context</a>.</p>
+<p>A minimal <code>AGENTS.md</code>:</p>
+<pre><code class="language-markdown"># Project instructions
+
+- Run `bun run typecheck` after code changes.
+- Never edit src/generated/**.
+- Keep answers short; show diffs instead of full files.
+</code></pre>
+<p>Changes to <code>AGENTS.md</code> apply to the next process start, not the running session.</p>
+<h2>Print mode</h2>
+<p>For scripts and pipes:</p>
+<pre><code class="language-bash">haxo -p &quot;summarize the entrypoint&quot; | tee summary.txt
+cat error.log | haxo -p &quot;what failed here?&quot;
+haxo -p --mode auto &quot;run bun test and report failures&quot;
+</code></pre>
+<p>Behavior:</p>
+<ul>
+<li>Assistant text streams to <strong>stdout</strong>; tool status lines (<code>[tool:bash] completed</code>) and notices/errors go to <strong>stderr</strong>.</li>
+<li>Gated actions are denied — there is no UI to ask. Explicit <code>allow</code> rules still run, so you can pre-approve specific commands via <a href="/docs/usage/configuration/">config</a>; or use <code>--mode auto</code> to allow everything not explicitly denied.</li>
+<li>Exit code is <code>0</code> normally, <code>1</code> when the loop ended with an error, <code>2</code> for usage errors (no prompt, no TTY).</li>
+<li>A session file is written like any other run, so <code>haxo -c</code> afterwards picks up where the script left off.</li>
+</ul>
+<h2>Common tasks</h2>
+<h3>Pick a model</h3>
+<pre><code class="language-bash">haxo -m anthropic/claude-sonnet-5
+</code></pre>
+<p>Inside Haxo, type <code>/models</code> and search by provider or model ID. Use Tab to browse providers and Enter to choose. To replace an existing key, use <a href="/docs/usage/providers/#connect"><code>/connect</code></a>.</p>
+<h3>Approve fewer prompts</h3>
+<p>Read the displayed scope and press <code>l</code> to allow matches during this turn. To make a lasting change, set specific <a href="/docs/usage/permissions/#rules">permission rules</a>.</p>
+<h3>Work read-only</h3>
+<p><code>haxo --mode plan</code> denies all writes and restricts bash to a <a href="/docs/usage/permissions/#read-only-bash-allowlist">read-only allowlist</a>. Subagents inherit the mode.</p>
+<h3>Continue later</h3>
+<p>Sessions are saved automatically — see <a href="/docs/usage/sessions/">Sessions</a> for resume, fork, and compaction.</p>
+<h2>Next steps</h2>
+<ul>
+<li><a href="/docs/usage/tools/">Tools</a> — what each tool can do, its caps, and defaults.</li>
+<li><a href="/docs/usage/permissions/">Permissions</a> — modes, rules, and trust scopes.</li>
+<li><a href="/docs/usage/configuration/">Configuration</a> — the full config schema.</li>
+<li><a href="/docs/usage/environment-variables/">Environment variables</a> — everything haxo reads from the environment.</li>
+</ul>
+
+    </article>
+  </div>
+  <footer>Haxo is free software under the MIT license. <a href="https://github.com/Haxford/Haxo-Agent">Source on GitHub</a>.</footer>
+</body>
+</html>

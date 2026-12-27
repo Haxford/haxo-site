@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tools · haxo docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+  <style>
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color: var(--accent); }
+    nav.top { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 24px; font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace; }
+    nav.top .brand { color:var(--fg); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    nav.top .links a { color:var(--muted); text-decoration:none; margin-left:20px; }
+    nav.top .links a:hover { color:var(--fg); }
+    .ver { border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-size:12px; }
+    .ver:hover { color:var(--fg) !important; }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+    aside { font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace; position:sticky; top:24px; align-self:start; }
+    aside .group { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:11px; margin:18px 0 6px; }
+    aside a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+    aside a:hover { color:var(--fg); }
+    aside a.here { color:var(--accent); }
+    article { min-width:0; }
+    article h1 { font-size:1.9rem; letter-spacing:-0.02em; margin-top:0; }
+    article h2 { border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:2.2em; }
+    article table { border-collapse:collapse; width:100%; margin:1em 0; }
+    article th, article td { border:1px solid var(--border); padding:6px 12px; text-align:left; font-size:0.92em; }
+    article th { background:var(--card); }
+    article code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.9em; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+    article pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+    article pre code { border:none; padding:0; background:none; }
+    article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
+    footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
+    @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <span class="brand"><img src="/logo.svg" width="22" height="22" alt=""> haxo</span> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <div class="links">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <aside>
+    <p class="group">Using haxo</p>
+    <a href="/docs/usage/">CLI and keyboard</a>
+<a href="/docs/commands/">Commands</a>
+<a href="/docs/sessions/">Sessions</a>
+<a href="/docs/troubleshooting/">Troubleshooting</a>
+  
+    <p class="group">Setting up a project</p>
+    <a href="/docs/providers/">Providers</a>
+<a href="/docs/configuration/">Configuration</a>
+<a href="/docs/environment-variables/">Environment variables</a>
+<a class="here" href="#">Tools</a>
+<a href="/docs/extending/">Skills and extensions</a>
+<a href="/docs/permissions/">Permissions</a>
+<a href="/docs/security/">Security and network access</a>
+  
+    <p class="group">Internals</p>
+    <a href="/docs/architecture/">Architecture</a>
+<a href="/docs/session-format/">Session format</a>
+<a href="/docs/development/testing/">Testing</a>
+<a href="/docs/development/security-audit/">Security audit</a>
+<a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a>
+  </aside>
+    <article>
+    <h1>Tools</h1>
+<p>haxo ships ten built-in tools. The model sees all of them on every turn; the <a href="/docs/tools/permissions/">permission engine</a> decides which run without asking. Tools that fail return an error description as their result — the loop keeps going and the model can recover.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+<th>Default verdict</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>read</code></td>
+<td>Read a file</td>
+<td>allow</td>
+</tr>
+<tr>
+<td><code>write</code></td>
+<td>Create or overwrite a file</td>
+<td>ask</td>
+</tr>
+<tr>
+<td><code>edit</code></td>
+<td>Patch exact strings in a file</td>
+<td>ask</td>
+</tr>
+<tr>
+<td><code>bash</code></td>
+<td>Run a shell command</td>
+<td>ask</td>
+</tr>
+<tr>
+<td><code>glob</code></td>
+<td>Find files by pattern</td>
+<td>allow</td>
+</tr>
+<tr>
+<td><code>grep</code></td>
+<td>Search file contents by regex</td>
+<td>allow</td>
+</tr>
+<tr>
+<td><code>todowrite</code> / <code>todoread</code></td>
+<td>Track a task list for the session</td>
+<td>allow</td>
+</tr>
+<tr>
+<td><code>task</code></td>
+<td>Spawn a subagent for a subtask</td>
+<td>ask</td>
+</tr>
+<tr>
+<td><code>webfetch</code></td>
+<td>Fetch a URL and read its content</td>
+<td>ask</td>
+</tr>
+</tbody></table>
+<h2>read</h2>
+<p>Reads a file from disk, line-numbered in <code>cat -n</code> style so <code>edit</code> targets are unambiguous.</p>
+<ul>
+<li>Paths must be absolute.</li>
+<li>Returns up to 2000 lines from the top by default; page through larger files with <code>offset</code> (1-based) and <code>limit</code>.</li>
+<li>Lines longer than 2000 characters are truncated, with a note counting how many were.</li>
+<li>Binary files are refused.</li>
+<li>The agent must read a file before <code>edit</code>ing it or <code>write</code>ing over it — both refuse to touch content it has not seen this session.</li>
+</ul>
+<h2>write</h2>
+<p>Creates a file or replaces one entirely.</p>
+<ul>
+<li><code>content</code> is the complete file; there is no append or patch form.</li>
+<li>Overwriting requires a prior <code>read</code> in the same session.</li>
+<li>Missing parent directories are created automatically.</li>
+</ul>
+<h2>edit</h2>
+<p>Replaces exact strings in a file.</p>
+<ul>
+<li>Preferred form is <code>edits[]</code>: several targeted replacements in one call. Each <code>oldString</code> is matched against the original file — overlapping or nested edits within one call are rejected; merge them instead.</li>
+<li>A flat single-edit form (<code>oldString</code>/<code>newString</code>/<code>replaceAll</code>) still works.</li>
+<li><code>oldString</code> must match exactly and be unique; otherwise the edit is refused as ambiguous unless <code>replaceAll: true</code>.</li>
+<li>An empty <code>newString</code> deletes text. New files should use <code>write</code>.</li>
+</ul>
+<h2>bash</h2>
+<p>Runs a shell command with output capture.</p>
+<ul>
+<li>Timeout: 120 s default, 600 s maximum. On timeout or abort, orphaned child processes are reaped so pipes close cleanly.</li>
+<li>Output is capped at the <strong>last</strong> 2000 lines / 50 000 characters — the tail of a failing build matters more than its head — and says so when truncated.</li>
+<li>The permission subject is the command string. Compound commands (<code>&amp;&amp;</code>, <code>||</code>, <code>;</code>, pipes, substitutions) are split and every part must be permitted — see <a href="/docs/tools/permissions/#compound-bash-commands">compound bash commands</a>.</li>
+</ul>
+<h2>glob</h2>
+<p>Finds files by pattern (<code>src/**/*.ts</code>), optionally rooted at a directory. Returns up to 100 paths.</p>
+<h2>grep</h2>
+<p>Searches file contents with a regular expression.</p>
+<ul>
+<li>Optional directory root (default: working directory) and an <code>include</code> glob filter such as <code>&quot;*.ts&quot;</code>.</li>
+<li>Returns up to 100 matches; matched-line text is truncated at 500 characters.</li>
+<li>Files over 2 MB are skipped. Backed by ripgrep where available, with a built-in fallback — truncation notes are engine-independent.</li>
+</ul>
+<h2>todowrite / todoread</h2>
+<p>A structured task list the model maintains for multi-step work: <code>{id, content, status}</code> with status <code>pending</code>, <code>in_progress</code>, or <code>completed</code>. The list persists per session under the data root (<code>&lt;sessions dir&gt;/&lt;session-id&gt;.todos.json</code>) and reloads on resume. A forked session starts clean.</p>
+<h2>task</h2>
+<p>Spawns a subagent: a nested agent loop with the same tools and system prompt, given one self-contained instruction.</p>
+<ul>
+<li><strong>Same permissions, no prompts.</strong> The subagent inherits the parent&#39;s mode and rules, but anything that would prompt the user is denied outright — a background worker cannot block on input.</li>
+<li>Hard budget of 30 turns; if it hits the cap the report says it may be incomplete.</li>
+<li>Returns only the subagent&#39;s final report, truncated at 10 000 characters. Its intermediate tool calls never enter your transcript.</li>
+</ul>
+<h2>webfetch</h2>
+<p>Fetches a URL and returns its content as text.</p>
+<ul>
+<li><strong>HTTPS only</strong>, except <code>http://localhost</code> and loopback addresses — credentials in cleartext URLs will not be sent to remote hosts.</li>
+<li>HTML pages are stripped to a markdown-ish rendering (headings, links, lists, code blocks preserved); other content types pass through as-is.</li>
+<li>Caps: 20-second timeout, 1 MB response body decoded, 50 000 characters of output. Redirects are followed.</li>
+<li>A per-run cache means refetching the same URL within five minutes returns the cached text without a second request.</li>
+<li>Permission patterns match the <strong>host</strong> part of the URL, so <code>&quot;webfetch&quot;: {&quot;github.com&quot;: &quot;allow&quot;}</code> approves every fetch to that host.</li>
+<li>In <code>plan</code> mode webfetch counts as read-only and runs without prompting; in <code>build</code> mode the default is <code>ask</code>.</li>
+</ul>
+<p>See <a href="/docs/tools/security/#untrusted-content">Security</a> for what fetched pages mean for prompt injection.</p>
+<h2>Adding tools</h2>
+<p>There are two routes:</p>
+<ul>
+<li><strong>As an extension</strong> — drop a <code>.ts</code> file in <code>~/.haxo/extensions/</code> that calls <code>haxo.registerTool(...)</code>; <code>/reload</code> picks it up. No rebuild, no fork. See <a href="/docs/tools/extending/#adding-a-tool">Extending → adding a tool</a> for the API and the rejection rules (built-ins win id collisions).</li>
+<li><strong>Compiled in</strong> — implement the <code>Tool</code> contract from <code>src/types/tool.ts</code> and register it in <code>allTools()</code> (<code>src/tools/index.ts</code>). The list order is stable on purpose: it is rendered ahead of the system prompt, so it must not vary between requests. See <a href="/docs/tools/architecture/">Architecture</a>.</li>
+</ul>
+
+    </article>
+  </div>
+  <footer>Haxo is free software under the MIT license. <a href="https://github.com/Haxford/Haxo-Agent">Source on GitHub</a>.</footer>
+</body>
+</html>

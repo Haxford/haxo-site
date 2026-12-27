@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Extending haxo · haxo docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+  <style>
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color: var(--accent); }
+    nav.top { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 24px; font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace; }
+    nav.top .brand { color:var(--fg); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    nav.top .links a { color:var(--muted); text-decoration:none; margin-left:20px; }
+    nav.top .links a:hover { color:var(--fg); }
+    .ver { border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-size:12px; }
+    .ver:hover { color:var(--fg) !important; }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+    aside { font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace; position:sticky; top:24px; align-self:start; }
+    aside .group { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:11px; margin:18px 0 6px; }
+    aside a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+    aside a:hover { color:var(--fg); }
+    aside a.here { color:var(--accent); }
+    article { min-width:0; }
+    article h1 { font-size:1.9rem; letter-spacing:-0.02em; margin-top:0; }
+    article h2 { border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:2.2em; }
+    article table { border-collapse:collapse; width:100%; margin:1em 0; }
+    article th, article td { border:1px solid var(--border); padding:6px 12px; text-align:left; font-size:0.92em; }
+    article th { background:var(--card); }
+    article code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.9em; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+    article pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+    article pre code { border:none; padding:0; background:none; }
+    article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
+    footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
+    @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <span class="brand"><img src="/logo.svg" width="22" height="22" alt=""> haxo</span> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <div class="links">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <aside>
+    <p class="group">Using haxo</p>
+    <a href="/docs/usage/">CLI and keyboard</a>
+<a href="/docs/commands/">Commands</a>
+<a href="/docs/sessions/">Sessions</a>
+<a href="/docs/troubleshooting/">Troubleshooting</a>
+  
+    <p class="group">Setting up a project</p>
+    <a href="/docs/providers/">Providers</a>
+<a href="/docs/configuration/">Configuration</a>
+<a href="/docs/environment-variables/">Environment variables</a>
+<a href="/docs/tools/">Tools</a>
+<a class="here" href="#">Skills and extensions</a>
+<a href="/docs/permissions/">Permissions</a>
+<a href="/docs/security/">Security and network access</a>
+  
+    <p class="group">Internals</p>
+    <a href="/docs/architecture/">Architecture</a>
+<a href="/docs/session-format/">Session format</a>
+<a href="/docs/development/testing/">Testing</a>
+<a href="/docs/development/security-audit/">Security audit</a>
+<a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a>
+  </aside>
+    <article>
+    <h1>Extending haxo</h1>
+<p>haxo reads a few files and directories under <code>~/.haxo</code>. Nothing here
+needs a build step, a manifest, or a restart of anything but haxo itself.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Lives in</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Standing context</strong></td>
+<td><code>~/.haxo/init.md</code>, <code>./.haxocontext</code></td>
+<td>Instructions loaded into every session, unconditionally.</td>
+</tr>
+<tr>
+<td><strong>Skills</strong></td>
+<td><code>~/.haxo/skills/&lt;name&gt;/SKILL.md</code></td>
+<td>Instructions the model pulls into context when relevant.</td>
+</tr>
+<tr>
+<td><strong>Extensions</strong></td>
+<td><code>~/.haxo/extensions/*.ts</code></td>
+<td>Code: slash commands, tools, lifecycle hooks.</td>
+</tr>
+<tr>
+<td><strong>Themes</strong></td>
+<td><code>~/.haxo/themes/&lt;name&gt;.json</code></td>
+<td>Colour tokens for the TUI.</td>
+</tr>
+</tbody></table>
+<p>Run <code>/reload</code> after changing skills, extensions or themes. Standing context is
+read when a session starts, so a new session picks it up.</p>
+<hr>
+<h2>1. Standing context</h2>
+<p>Three files, all optional, concatenated in this order and prepended to every
+session:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Scope</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>~/.haxo/init.md</code></td>
+<td>every project</td>
+<td>How <em>you</em> work: tone, conventions you always want, recurring instructions.</td>
+</tr>
+<tr>
+<td><code>./AGENTS.md</code></td>
+<td>this repository</td>
+<td>The shared contract — committed, and read by other agent tools too.</td>
+</tr>
+<tr>
+<td><code>./.haxocontext</code></td>
+<td>this checkout</td>
+<td>Local notes you would not commit: current focus, a migration in flight, a warning about one directory.</td>
+</tr>
+</tbody></table>
+<p>The order is deliberate: most general first. <code>init.md</code> is identical in every
+project, so putting it first keeps the start of the prompt byte-stable as you
+move between directories, which is what lets the provider&#39;s prompt cache hold.</p>
+<p>All three are plain markdown with no frontmatter. Missing, empty, and
+unreadable files are skipped silently — a typo in one costs you that file, not
+the session. Sections are trimmed and joined with a blank line.</p>
+<pre><code class="language-markdown"># ~/.haxo/init.md
+Prefer small diffs. Explain a change before making it if it touches more than
+three files. Never add a dependency without saying why.
+</code></pre>
+<pre><code class="language-markdown"># ./.haxocontext
+We are mid-migration from the old parser in src/legacy. Do not add features
+there; new work goes in src/parser.
+</code></pre>
+<p>Add <code>.haxocontext</code> to <code>.gitignore</code> if its contents are yours rather than
+the team&#39;s. <code>AGENTS.md</code> is meant to be committed.</p>
+<p>Standing context always loads. A <strong>skill</strong> (below) is the opposite trade: it
+sits on disk costing one index line until the model decides it is relevant.
+Put a thing in standing context when it applies to everything you do; make it
+a skill when it applies to one kind of task.</p>
+<hr>
+<h2>2. Skills</h2>
+<p>A skill is a folder with a <code>SKILL.md</code>. Its frontmatter is indexed at startup and
+listed in the system prompt; the body is <em>not</em> loaded until the model decides the
+skill is relevant and reads the file with its <code>read</code> tool. That is the whole
+point — a hundred skills cost a hundred lines of prompt, not a hundred documents.</p>
+<pre><code class="language-markdown">---
+name: release
+description: Cut a release — version bump, changelog, tag, GitHub release.
+---
+
+# Cutting a release
+
+1. Bump `version` in package.json.
+2. Update CHANGELOG.md with everything since the last tag.
+3. `git tag -a v$VERSION` and push.
+</code></pre>
+<p>Rules:</p>
+<ul>
+<li><code>description</code> must be a <strong>single line</strong>. It is what the model sees when
+deciding whether to open the file, so write it as a trigger condition, not a
+title: &quot;Cut a release — version bump, changelog, tag&quot; beats &quot;Release process&quot;.</li>
+<li><code>name</code> is optional and defaults to the directory name.</li>
+<li>Everything after the closing <code>---</code> is the body. Write it for a reader who has
+already decided to follow it.</li>
+</ul>
+<hr>
+<h2>3. Extensions</h2>
+<p>A file in <code>~/.haxo/extensions/</code> that default-exports a function. Bun runs
+TypeScript directly, so <code>.ts</code> needs no compilation. Files load in <strong>filename
+order</strong> — prefix with <code>10-</code>, <code>20-</code> if one must run before another.</p>
+<blockquote>
+<p><strong>An extension is code you are choosing to run.</strong> haxo imports every file
+in this directory at startup, in the same process, with your user&#39;s full
+privileges — your filesystem, your network, your environment. There is no
+sandbox and no permission prompt around an extension itself; the permission
+engine gates what the <em>model</em> asks for, not what your own extension code
+does. Treat adding one exactly as you would treat <code>curl … | sh</code>: read it
+first, and only install extensions you trust. A broken extension is
+contained (an import that throws, a hook that fails, or a bad registration
+is reported as a warning and skipped, and the session continues) — a
+<em>malicious</em> one is not.</p>
+<p>haxo never passes provider API keys to an extension: the API object below
+is the entire surface, and the credential env vars are stripped from child
+processes. An extension can still read your config files itself, which is
+the point of the paragraph above.</p>
+</blockquote>
+<pre><code class="language-ts">export default function (haxo) {
+  haxo.registerCommand(&quot;ping&quot;, &quot;reply with pong&quot;, () =&gt; &quot;pong&quot;)
+}
+</code></pre>
+<p>Save that as <code>~/.haxo/extensions/ping.ts</code>, run <code>/reload</code>, and <code>/ping</code> works.</p>
+<h3>The API</h3>
+<pre><code class="language-ts">interface HaxoExtensionAPI {
+  registerCommand(name: string, description: string, handler: CommandHandler): void
+  registerTool(tool: Tool): void
+  onStart(fn: (ctx: { cwd: string; sessionID: string }) =&gt; void | Promise&lt;void&gt;): void
+  onMessage(fn: (message: Message) =&gt; void | Promise&lt;void&gt;): void
+  onToolCall(fn: (call: ToolCallInfo) =&gt; void | Promise&lt;void&gt;): void
+}
+
+type CommandHandler = (ctx: {
+  args: string          // everything typed after the command name
+  cwd: string
+  sessionID?: string
+}) =&gt; string | void | Promise&lt;string | void&gt;
+
+interface ToolCallInfo {
+  tool: string
+  args: Record&lt;string, unknown&gt;
+  sessionID: string
+  agent: string
+}
+</code></pre>
+<p>Returning a string from a command handler shows it to the user. Returning
+nothing means the handler dealt with its own output.</p>
+<h3>Hooks and when they fire</h3>
+<table>
+<thead>
+<tr>
+<th>Hook</th>
+<th>Fires</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>onStart</code></td>
+<td>Once per session, before the first turn runs.</td>
+</tr>
+<tr>
+<td><code>onMessage</code></td>
+<td>Once per completed message — your prompt, then each assistant turn.</td>
+</tr>
+<tr>
+<td><code>onToolCall</code></td>
+<td>Immediately before a tool executes, after the permission gate.</td>
+</tr>
+</tbody></table>
+<p>Hooks fire in registration order (filename order across files, declaration
+order within one). They are awaited, so an <code>async</code> hook delays what follows —
+keep them quick. A hook that throws is caught, recorded, and skipped; the turn
+carries on.</p>
+<h3>Adding a tool</h3>
+<p>A tool is the same shape the built-ins use: an id, a description the model
+reads, a zod schema, and an <code>execute</code> returning <code>{ title, output }</code>.</p>
+<pre><code class="language-ts">import { z } from &quot;zod&quot;
+
+export default function (haxo) {
+  haxo.registerTool({
+    id: &quot;wordcount&quot;,
+    description:
+      &quot;Count words in a file. Use when the user asks how long a document is.&quot;,
+    parameters: z.object({
+      filePath: z.string().describe(&quot;Absolute path to the file&quot;),
+    }),
+    async execute({ filePath }) {
+      const text = await Bun.file(filePath).text()
+      const words = text.split(/\s+/).filter(Boolean).length
+      return { title: `${words} words`, output: `${filePath}: ${words} words` }
+    },
+  })
+}
+</code></pre>
+<p><code>output</code> goes into the model&#39;s context — truncate anything large and say that
+you did. Return a description of the failure rather than throwing; the model
+can act on a message and cannot act on a stack trace.</p>
+<p>Rejected registrations (and why you would see one):</p>
+<ul>
+<li>A tool id that collides with a built-in or another extension. Built-ins win.</li>
+<li>A command name that collides with a built-in (<code>/help</code>, <code>/models</code>, <code>/connect</code>,
+<code>/sessions</code>, <code>/compact</code>, <code>/init</code>, <code>/mode</code>, <code>/clear</code>, <code>/exit</code>, <code>/reload</code>).</li>
+<li><code>parameters</code> that is not a zod schema, or <code>execute</code> that is not a function.</li>
+</ul>
+<p>None of these are fatal. The registration is dropped, the reason is recorded,
+and everything else still loads.</p>
+<hr>
+<h2>4. Themes</h2>
+<p>A JSON file of colour tokens. Unknown tokens are ignored with a warning;
+tokens you leave out keep their default, so a theme can be three lines.</p>
+<pre><code class="language-json">{
+  &quot;accent&quot;: &quot;magenta&quot;,
+  &quot;success&quot;: &quot;green&quot;,
+  &quot;user&quot;: &quot;cyan&quot;,
+  &quot;rail&quot;: &quot;gray&quot;
+}
+</code></pre>
+<p>Save as <code>~/.haxo/themes/violet.json</code>, then either:</p>
+<ul>
+<li><code>HAXO_THEME=violet haxo</code> — one run, or</li>
+<li><code>&quot;theme&quot;: &quot;violet&quot;</code> in <code>~/.config/haxo/haxo.json</code> — every run.</li>
+</ul>
+<p>The env var wins. Values are Ink colour names — the 16 ANSI colours
+(<code>cyan</code>, <code>green</code>, <code>yellow</code>, <code>red</code>, <code>magenta</code>, <code>gray</code>, <code>black</code>, <code>white</code>, …).
+Named colours are deliberate: they map to the palette <em>your terminal</em> is
+configured with, so haxo looks right in any scheme instead of asserting
+one. <code>&quot;&quot;</code> means &quot;inherit the terminal&#39;s own foreground&quot;.</p>
+<p>Tokens: <code>accent</code>, <code>text</code>, <code>muted</code>, <code>dim</code>, <code>success</code>, <code>warning</code>, <code>error</code>,
+<code>info</code>, <code>rail</code>, <code>railAccent</code>, <code>selectedBg</code>, <code>selectedFg</code>, <code>panelBg</code>,
+<code>diffAdd</code>, <code>diffDel</code>, <code>diffCtx</code>, <code>codeSpan</code>, <code>user</code>, <code>toolIcon</code>.</p>
+<hr>
+<h2>5. /reload</h2>
+<p><code>/reload</code> disposes every registered command, tool and hook, then rescans all
+three directories. No restart, no lost session.</p>
+<p>One limit worth knowing: reload re-evaluates each extension <strong>entry file</strong>, but
+modules those files import keep the version first loaded. If you edit a shared
+<code>./helper.ts</code>, restart haxo.</p>
+<hr>
+<h2>6. Writing one from inside haxo</h2>
+<p>You can ask haxo to extend itself — it has this document and a <code>write</code> tool:</p>
+<blockquote>
+<p>read ~/.haxo/EXTENDING.md, then add a /standup command that summarises
+today&#39;s commits</p>
+</blockquote>
+<p>It will read the doc, write the file into <code>~/.haxo/extensions/</code>, and tell
+you to run <code>/reload</code>.</p>
+
+    </article>
+  </div>
+  <footer>Haxo is free software under the MIT license. <a href="https://github.com/Haxford/Haxo-Agent">Source on GitHub</a>.</footer>
+</body>
+</html>

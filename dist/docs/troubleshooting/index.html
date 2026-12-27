@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Troubleshooting · haxo docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+  <style>
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color: var(--accent); }
+    nav.top { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 24px; font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace; }
+    nav.top .brand { color:var(--fg); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    nav.top .links a { color:var(--muted); text-decoration:none; margin-left:20px; }
+    nav.top .links a:hover { color:var(--fg); }
+    .ver { border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-size:12px; }
+    .ver:hover { color:var(--fg) !important; }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+    aside { font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace; position:sticky; top:24px; align-self:start; }
+    aside .group { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:11px; margin:18px 0 6px; }
+    aside a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+    aside a:hover { color:var(--fg); }
+    aside a.here { color:var(--accent); }
+    article { min-width:0; }
+    article h1 { font-size:1.9rem; letter-spacing:-0.02em; margin-top:0; }
+    article h2 { border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:2.2em; }
+    article table { border-collapse:collapse; width:100%; margin:1em 0; }
+    article th, article td { border:1px solid var(--border); padding:6px 12px; text-align:left; font-size:0.92em; }
+    article th { background:var(--card); }
+    article code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.9em; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+    article pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+    article pre code { border:none; padding:0; background:none; }
+    article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
+    footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
+    @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <span class="brand"><img src="/logo.svg" width="22" height="22" alt=""> haxo</span> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <div class="links">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <aside>
+    <p class="group">Using haxo</p>
+    <a href="/docs/usage/">CLI and keyboard</a>
+<a href="/docs/commands/">Commands</a>
+<a href="/docs/sessions/">Sessions</a>
+<a class="here" href="#">Troubleshooting</a>
+  
+    <p class="group">Setting up a project</p>
+    <a href="/docs/providers/">Providers</a>
+<a href="/docs/configuration/">Configuration</a>
+<a href="/docs/environment-variables/">Environment variables</a>
+<a href="/docs/tools/">Tools</a>
+<a href="/docs/extending/">Skills and extensions</a>
+<a href="/docs/permissions/">Permissions</a>
+<a href="/docs/security/">Security and network access</a>
+  
+    <p class="group">Internals</p>
+    <a href="/docs/architecture/">Architecture</a>
+<a href="/docs/session-format/">Session format</a>
+<a href="/docs/development/testing/">Testing</a>
+<a href="/docs/development/security-audit/">Security audit</a>
+<a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a>
+  </aside>
+    <article>
+    <h1>Troubleshooting</h1>
+<p>Each entry gives a symptom, its cause and where the fix is described.</p>
+<h2>Startup and the terminal</h2>
+<p><strong>I can only launch Haxo with <code>bun run dev</code>.</strong>
+Run <code>command -v haxo</code> and <code>haxo --version</code>. If the command is missing, check that <code>~/.local/bin</code> is on your <code>PATH</code>. From a source checkout, <code>bun run compile</code> creates <code>./haxo</code>. See <a href="/#install">installation</a> before linking it over a previous build.</p>
+<p><strong>haxo exits with code 2 and a hint when its output is piped.</strong>
+Interactive mode needs a terminal. Use print mode with <code>-p</code> for scripts and pipes. See <a href="/docs/troubleshooting/usage/#print-mode">print mode</a>.</p>
+<p><strong>The screen tears or shows stray characters while the model streams.</strong>
+haxo brackets each frame with terminal mode 2026. A terminal that mishandles the mode can be told to skip it with <code>HAXO_NO_SYNC=1</code>. Output that is not a terminal, and <code>TERM=dumb</code>, never use it. See <a href="/docs/troubleshooting/environment-variables/">environment variables</a>.</p>
+<p><strong>The installer leaves a binary that fails with <code>not found</code> or <code>SIGILL</code>.</strong>
+The installer selects a build by probing the CPU. On Alpine or an x86-64 CPU without AVX2 it installs a musl or <code>-baseline</code> build. If no release build matches, build from source. See <a href="/#install">installation</a>.</p>
+<p><strong>An unknown slash command opens the help panel.</strong>
+The built-in commands are listed in the <a href="/docs/troubleshooting/commands/">command reference</a>. An extension can add more.</p>
+<p><strong>Haxo exits with code 2 for an invalid mode.</strong>
+Choose <code>--mode build</code>, <code>--mode auto</code> or <code>--mode plan</code>. Inside Haxo, <code>/mode</code> cycles modes.</p>
+<h2>Providers and credentials</h2>
+<p><strong>The key form stays open.</strong>
+Enter a non-empty key for a hosted provider. Tab switches to the URL field. Use HTTPS for remote services. If Haxo says it could not save, check that the global config contains valid JSON and that you can write to its directory. The default file is <code>~/.config/haxo/haxo.json</code>. Haxo keeps the original when parsing fails. Keep credentials out of bug reports.</p>
+<p><strong>I saved a key but the provider asks again after a restart.</strong>
+Check whether a project <a href="/docs/troubleshooting/configuration/">config</a> replaces the same provider&#39;s settings. You can use the provider&#39;s environment variable to supply the key outside the project. A local save does not guarantee that the provider accepts a key. If the first request returns 401, use <code>/connect</code> to replace it.</p>
+<p><strong>The selected model disappears after restart.</strong>
+Reopen the same project directory. If Haxo reported a session-only choice, check that it can write <code>.haxo/state.json</code>. A model passed with <code>-m</code> applies to a single run.</p>
+<p><strong>A provider needs setup.</strong>
+Select it in <code>/models</code> and press Enter. For Ollama or llama.cpp, start the server and check its host. For a hosted service, connect an account or set the <a href="/docs/troubleshooting/providers/#auth-precedence">provider&#39;s environment variable</a>.</p>
+<p><strong>A request fails with a missing-key error.</strong>
+haxo looked in the config key, the provider&#39;s own resolver, the environment variable and the opencode auth store, and found none. See <a href="/docs/troubleshooting/providers/#auth-precedence">auth precedence</a>.</p>
+<p><strong>The <code>codex</code> provider returns 401.</strong>
+The stored login token was rejected. Run <code>codex login</code>. haxo refreshes an expired token when a refresh token is present. See <a href="/docs/troubleshooting/providers/#codex-chatgpt-login">Codex</a>.</p>
+<p><strong>A key fails with a quota or billing error and is not retried.</strong>
+Quota and billing errors fail without a retry because they cannot succeed until the account is topped up. See <a href="/docs/troubleshooting/sessions/#tools-retry-and-the-loop">retry</a>.</p>
+<p><strong>Local models are missing or offline.</strong>
+Press Ctrl+U to clear the search. In <code>/models</code> press Tab, select <code>llamacpp</code> or <code>ollama</code> and check the status. Start the server and press Ctrl+R. An empty list means the server returned no models. An offline list can still show locally installed names. Check <code>providers.&lt;name&gt;.baseURL</code> and any host overrides. See <a href="/docs/troubleshooting/providers/#llamacpp-llama-server">Llama port detection</a> and <a href="/docs/troubleshooting/providers/#ollama-local-vs-cloud">Ollama</a>.</p>
+<p><strong>Codex reports an unsupported model.</strong>
+Refresh the model list in the Codex CLI, then reopen <code>/models</code> and select a visible model. Check for an explicit <code>-m</code> override or a custom model ID. ChatGPT login and the OpenAI API can have different catalogs.</p>
+<h2>Permissions</h2>
+<p><strong>Print mode refuses a tool that works in the TUI.</strong>
+Print mode has no dialog, so any action that would prompt is denied. Allow the action with an explicit <code>allow</code> rule, or run with <code>--mode auto</code>. See <a href="/docs/troubleshooting/usage/#print-mode">print mode</a>.</p>
+<p><strong>A command asks for approval every time.</strong>
+Press <code>l</code> only if the displayed <a href="/docs/troubleshooting/permissions/#approval-scope">approval scope</a> is appropriate for the rest of the turn. Each new prompt starts with the configured rules.</p>
+<p><strong>A read-only command is refused in <code>plan</code> mode.</strong>
+<code>plan</code> mode allows only commands it positively recognizes as read-only. A command with shell-control characters is never classed as read-only. See the <a href="/docs/troubleshooting/permissions/#read-only-bash-allowlist">read-only allowlist</a>.</p>
+<h2>Sessions</h2>
+<p><strong><code>/sessions</code> does not list a session.</strong>
+Sessions are stored per working directory. A session started in another directory does not appear. <code>HAXO_DATA_DIR</code> changes where sessions are stored. See <a href="/docs/troubleshooting/sessions/#storage-layout">storage layout</a>.</p>
+<p><strong>A resumed session is missing its title or timestamp.</strong>
+The transcript still loads when the metadata file is missing or corrupt. Only the picker&#39;s title and time are lost. See <a href="/docs/troubleshooting/session-format/#metadata-file">metadata file</a>.</p>
+<h2>Context and local models</h2>
+<p><strong>A local model fails with a context-length error, or the conversation is compacted too early.</strong>
+haxo reads the context limit from a fixed table: 32,000 tokens for Ollama and 200,000 for unknown models and gateways. A model served with a different window is not detected. Explicit per-endpoint limits are not available in configuration. See <a href="/docs/troubleshooting/providers/#context-windows">context windows</a> and <a href="/docs/troubleshooting/sessions/#compaction">compaction</a>.</p>
+
+    </article>
+  </div>
+  <footer>Haxo is free software under the MIT license. <a href="https://github.com/Haxford/Haxo-Agent">Source on GitHub</a>.</footer>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Providers · haxo docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+  <style>
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color: var(--accent); }
+    nav.top { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 24px; font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace; }
+    nav.top .brand { color:var(--fg); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    nav.top .links a { color:var(--muted); text-decoration:none; margin-left:20px; }
+    nav.top .links a:hover { color:var(--fg); }
+    .ver { border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-size:12px; }
+    .ver:hover { color:var(--fg) !important; }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+    aside { font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace; position:sticky; top:24px; align-self:start; }
+    aside .group { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:11px; margin:18px 0 6px; }
+    aside a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+    aside a:hover { color:var(--fg); }
+    aside a.here { color:var(--accent); }
+    article { min-width:0; }
+    article h1 { font-size:1.9rem; letter-spacing:-0.02em; margin-top:0; }
+    article h2 { border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:2.2em; }
+    article table { border-collapse:collapse; width:100%; margin:1em 0; }
+    article th, article td { border:1px solid var(--border); padding:6px 12px; text-align:left; font-size:0.92em; }
+    article th { background:var(--card); }
+    article code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.9em; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+    article pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+    article pre code { border:none; padding:0; background:none; }
+    article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
+    footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
+    @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <span class="brand"><img src="/logo.svg" width="22" height="22" alt=""> haxo</span> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <div class="links">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <aside>
+    <p class="group">Using haxo</p>
+    <a href="/docs/usage/">CLI and keyboard</a>
+<a href="/docs/commands/">Commands</a>
+<a href="/docs/sessions/">Sessions</a>
+<a href="/docs/troubleshooting/">Troubleshooting</a>
+  
+    <p class="group">Setting up a project</p>
+    <a class="here" href="#">Providers</a>
+<a href="/docs/configuration/">Configuration</a>
+<a href="/docs/environment-variables/">Environment variables</a>
+<a href="/docs/tools/">Tools</a>
+<a href="/docs/extending/">Skills and extensions</a>
+<a href="/docs/permissions/">Permissions</a>
+<a href="/docs/security/">Security and network access</a>
+  
+    <p class="group">Internals</p>
+    <a href="/docs/architecture/">Architecture</a>
+<a href="/docs/session-format/">Session format</a>
+<a href="/docs/development/testing/">Testing</a>
+<a href="/docs/development/security-audit/">Security audit</a>
+<a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a>
+  </aside>
+    <article>
+    <h1>Providers</h1>
+<p>haxo resolves models through nine built-in providers. A model is always referenced as a <code>&quot;provider/model&quot;</code> spec — the spec splits on the <strong>first</strong> slash, so model ids may themselves contain slashes (e.g. <code>openrouter/anthropic/claude-sonnet-5</code>). There is no built-in default: which model runs is decided by <a href="/docs/providers/usage/#model-resolution">model resolution</a>, and <code>HAXO_MODEL</code> is only the last fallback.</p>
+<h2>Built-in providers</h2>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Env key</th>
+<th>Base URL</th>
+<th>Wire protocol</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>anthropic</code></td>
+<td><code>ANTHROPIC_API_KEY</code></td>
+<td>—</td>
+<td>Anthropic Messages</td>
+</tr>
+<tr>
+<td><code>openai</code></td>
+<td><code>OPENAI_API_KEY</code></td>
+<td>—</td>
+<td>OpenAI Responses</td>
+</tr>
+<tr>
+<td><code>openrouter</code></td>
+<td><code>OPENROUTER_API_KEY</code></td>
+<td><code>https://openrouter.ai/api/v1</code></td>
+<td>OpenAI chat</td>
+</tr>
+<tr>
+<td><code>ollama</code></td>
+<td><code>OLLAMA_API_KEY</code> (optional), <code>OLLAMA_HOST</code></td>
+<td><code>http://localhost:11434/v1</code> (default)</td>
+<td>OpenAI chat</td>
+</tr>
+<tr>
+<td><code>llamacpp</code></td>
+<td>— (keyless), <code>LLAMACPP_HOST</code></td>
+<td>Llama desktop on <code>9931</code> or standalone on <code>8080</code></td>
+<td>OpenAI chat</td>
+</tr>
+<tr>
+<td><code>zai</code></td>
+<td><code>Z_AI_API_KEY</code></td>
+<td><code>https://api.z.ai/api/paas/v4</code></td>
+<td>OpenAI chat</td>
+</tr>
+<tr>
+<td><code>moonshot</code></td>
+<td><code>MOONSHOT_API_KEY</code></td>
+<td><code>https://api.moonshot.ai/v1</code></td>
+<td>OpenAI chat</td>
+</tr>
+<tr>
+<td><code>opencode</code></td>
+<td><code>OPENCODE_API_KEY</code></td>
+<td><code>https://opencode.ai/zen/v1</code></td>
+<td>OpenAI chat</td>
+</tr>
+<tr>
+<td><code>codex</code></td>
+<td>— (reads <code>~/.codex/auth.json</code>)</td>
+<td><code>https://chatgpt.com/backend-api/codex</code></td>
+<td>OpenAI Responses</td>
+</tr>
+</tbody></table>
+<p><code>kimi</code> is an alias for <code>moonshot</code> — <code>kimi/kimi-k2</code> resolves identically.</p>
+<h2>Auth precedence</h2>
+<p>For any provider, credentials are tried in this order (first non-empty wins):</p>
+<ol>
+<li><code>providers.&lt;name&gt;.apiKey</code> in <a href="/docs/providers/configuration/">config</a>.</li>
+<li>The provider&#39;s own resolver (codex login file, ollama&#39;s local daemon).</li>
+<li>The provider&#39;s env key (e.g. <code>ANTHROPIC_API_KEY</code>).</li>
+<li>opencode&#39;s auth store at <code>~/.local/share/opencode/auth.json</code> (read-only, <code>{type:&quot;api&quot;,key}</code> entries only — <code>oauth</code> entries are ignored because haxo cannot refresh them). Override the path with <code>OPENCODE_AUTH_PATH</code>.</li>
+</ol>
+<h3>Security note</h3>
+<p>Keep keys out of project config, including provider entries. Use an environment variable, the read-only OpenCode credential fallback or Haxo&#39;s global configuration. A project entry for the same provider replaces its global settings. See <a href="/docs/providers/configuration/">configuration</a>.</p>
+<h2>Ollama: local vs cloud</h2>
+<p>Ollama is local-first — no key is needed against a local daemon at <code>http://localhost:11434</code>. Set <code>OLLAMA_HOST</code> to point elsewhere. When <code>OLLAMA_API_KEY</code> is set and no local host is pinned (or the host contains <code>ollama.com</code>), haxo targets the hosted service at <code>https://ollama.com/v1</code> instead.</p>
+<p>Haxo reads model names from <code>GET /api/tags</code>. You can search the tag as well as the name. If the list is empty, add a model on the server and press <strong>Ctrl+R</strong> in the Ollama list.</p>
+<h2>llama.cpp (llama-server)</h2>
+<p>Open <code>/models</code> and type a model name, or press <strong>Tab</strong> and choose <code>llamacpp</code>. No API key is needed. Haxo asks <code>GET /v1/models</code> for model IDs and sends the full selected ID to chat completions. For GGUF variants the picker shows the name and quantization separately. The detail line shows the complete ID.</p>
+<p>The first configured endpoint wins.</p>
+<ol>
+<li><code>providers.llamacpp.baseURL</code> in Haxo configuration.</li>
+<li><code>LLAMACPP_HOST</code>, then <code>LLAMA_CPP_BASE_URL</code>, then the loopback port in <code>LLAMA_ARG_PORT</code>.</li>
+<li><code>http://127.0.0.1:9931/v1</code> when the Llama desktop index exists at <code>~/Library/Application Support/Llama/models.ini</code>.</li>
+<li><code>http://localhost:8080/v1</code> for standalone llama-server.</li>
+</ol>
+<p>If the desktop server is offline, Haxo reads the section names from its local index. Start the server and press <strong>Ctrl+R</strong> to check live availability. An old <code>llamacpp/default</code> selection on the auto-detected desktop app opens the list once. Pick a model to save its real ID. <code>LLAMACPP_MODEL</code> adds an explicit ID for servers that need one.</p>
+<h2>Codex (ChatGPT login)</h2>
+<p>Haxo reads visible entries from <code>models_cache.json</code> next to the Codex login. If an old saved model disappears from that catalog, the interactive picker asks for a replacement. An explicit <code>-m</code> or a model ID configured under the provider takes precedence. Account access can still change after the catalog was written.</p>
+<p>The <code>codex</code> provider reuses a ChatGPT login performed by the <code>codex</code> CLI. haxo reads <code>$CODEX_HOME/auth.json</code>, falling back to <code>~/.codex/auth.json</code>. It extracts <code>tokens.access_token</code> and <code>tokens.account_id</code> and sends them as a bearer token plus a <code>chatgpt-account-id</code> header.</p>
+<p><strong>Token refresh is automatic.</strong> When the stored <code>access_token</code> is expired (or within 60s of it) and <code>tokens.refresh_token</code> is present, haxo performs the OAuth refresh exchange and merge-writes the result back into <code>auth.json</code> — preserving fields it does not model, and <code>chmod 600</code> on the file. Expiry is read from <code>tokens.expires_at</code> if present, otherwise from the access token&#39;s own JWT <code>exp</code> claim; a token with no discoverable expiry is never refreshed. Concurrent refreshes of the same file share one exchange.</p>
+<p>A refresh that fails changes nothing: the stored token is used as-is, the provider returns 401 as before, and <code>codex login</code> still fixes it. <code>resolveModel</code> is synchronous, so it returns the stored token immediately and refreshes in the background — the <em>next</em> turn&#39;s resolution picks up the rotated token. Await <code>ensureCodexAuth()</code> instead where a refresh must complete first.</p>
+<p>The token endpoint and client id default to the public values the <code>codex</code> CLI uses; override them with <code>CODEX_OAUTH_TOKEN_URL</code> and <code>CODEX_OAUTH_CLIENT_ID</code> if they ever change.</p>
+<h2>/connect</h2>
+<p>Use <code>/models</code> to choose a model. Connected providers and local servers open directly. Use <code>/connect</code> to replace a key or change an endpoint. This keeps the current model selected.</p>
+<p>Paste the key, check the endpoint and press Enter. Tab moves between key and URL. Use HTTPS for a remote endpoint or HTTP on loopback. Local servers can use an empty key. For a custom Ollama or llama.cpp host, use <code>OLLAMA_HOST</code> or <code>LLAMACPP_HOST</code>. Automatic checks of config overrides are limited to loopback and the provider&#39;s resolved target.</p>
+<p>The dialog masks your input. Haxo writes credentials to the global JSON file with mode <code>0600</code> and preserves the old file on parse failure. <strong>Saved means written to disk.</strong> The CLI skips live key verification, so a mistyped key may fail on the first request. Connecting OpenRouter refreshes the public model catalog in the background.</p>
+<h3>Optional verification</h3>
+<p>The provider library supports the following checks. The standalone CLI leaves this optional callback unset.</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Verification request</th>
+<th>Auth header</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>anthropic</code></td>
+<td><code>GET https://api.anthropic.com/v1/models</code></td>
+<td><code>x-api-key</code> + <code>anthropic-version: 2023-06-01</code></td>
+</tr>
+<tr>
+<td><code>openai</code></td>
+<td><code>GET https://api.openai.com/v1/models</code></td>
+<td><code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td><code>openrouter</code></td>
+<td><code>GET https://openrouter.ai/api/v1/key</code></td>
+<td><code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td><code>zai</code></td>
+<td><code>GET https://api.z.ai/api/paas/v4/models</code></td>
+<td><code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td><code>moonshot</code></td>
+<td><code>GET https://api.moonshot.ai/v1/models</code></td>
+<td><code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td><code>opencode</code></td>
+<td><code>GET https://opencode.ai/zen/v1/models</code></td>
+<td><code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td><code>ollama</code></td>
+<td><code>GET &lt;host&gt;/api/tags</code> (reachability, no key)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>llamacpp</code></td>
+<td><code>GET &lt;host&gt;/health</code> (readiness, no key)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>codex</code></td>
+<td>none — trusted as-is</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p>OpenRouter uses its key-info endpoint rather than <code>/models</code>, which is unauthenticated there and would accept any string. A <code>baseURL</code> override replaces the base for whichever provider you give it (a trailing slash is trimmed), so a custom OpenAI-compatible gateway is verified at <code>&lt;base&gt;/models</code>. A custom provider with <strong>no</strong> base URL has nothing to check against and is trusted.</p>
+<p><code>codex</code> is exempt because it reuses a ChatGPT login token rather than an API key — see <a href="#codex-chatgpt-login">above</a>.</p>
+<p>When enabled, verification accepts a successful response and reports authentication, network and status errors before saving.</p>
+<h2>Attribution</h2>
+<p>Every outbound request identifies this client. OpenRouter reads <code>HTTP-Referer</code> and <code>X-Title</code>, which drive the per-app attribution on your OpenRouter dashboard:</p>
+<pre><code>HTTP-Referer: https://haxo.dev/haxo-agent
+X-Title: Haxo-Agent
+</code></pre>
+<p>Every other provider gets a conventional <code>User-Agent</code> instead:</p>
+<pre><code>User-Agent: Haxo-Agent/0.1.1 (+https://haxo.dev/haxo-agent)
+</code></pre>
+<p>The client name, URL and version come from <code>src/providers/attribution.ts</code>. The version matches <code>package.json</code> and the terminal banner.</p>
+<h2>Model picker</h2>
+<p>Open <code>/models</code> and search across providers by name or ID. For instance, <code>openrouter glm</code> matches both terms. The current provider comes first when the search is empty. <strong>Enter</strong> saves the full model ID for the project. The previous spelling <code>/model</code> still works.</p>
+<ul>
+<li>Llama and Ollama supply their own lists at startup and when you reopen the picker. Selecting a local server never takes you to key setup.</li>
+<li>Codex supplies the visible models from its local account cache. OpenRouter supplies its <a href="https://openrouter.ai/api/v1/models">public catalog</a>, including prices where available.</li>
+<li>For OpenAI, Anthropic, Moonshot, Z.AI and OpenCode, Haxo reads tool-capable models from the OpenCode cache at <code>$XDG_CACHE_HOME/opencode/models.json</code> (normally under <code>~/.cache</code>) when present.</li>
+<li><strong>Ctrl+R</strong> within a local provider checks just that server. Elsewhere it checks local servers, rereads Codex and refreshes OpenRouter and <a href="https://models.dev/">models.dev</a> for the current process. Catalog requests use no user keys.</li>
+<li>Hosted providers have bundled fallback IDs when catalog data is missing. Explicitly configured IDs remain available to browse. Listing a model cannot guarantee access, tool support or pricing for your account.</li>
+</ul>
+<h2>Custom providers</h2>
+<p>The runtime resolves built-in provider names and aliases. To use another endpoint, choose an adapter with the same protocol and set its <code>baseURL</code> and <code>models</code>. For example, a local llama.cpp server might use this entry in your global configuration.</p>
+<pre><code class="language-json">{
+  &quot;providers&quot;: {
+    &quot;llamacpp&quot;: {
+      &quot;baseURL&quot;: &quot;http://127.0.0.1:8080/v1&quot;,
+      &quot;models&quot;: [&quot;my-local-model&quot;]
+    }
+  }
+}
+</code></pre>
+<p>A new name alone cannot define a protocol. The picker skips entries the runtime cannot resolve. Only use trusted endpoints because the server receives your prompt and any applicable credentials.</p>
+<h2>Context windows</h2>
+<p>haxo keeps a small static table of context limits per provider/model family (Anthropic <code>claude-*</code> 200k, OpenAI <code>gpt-4o</code>/<code>gpt-5</code> 128k, <code>o*</code> 200k, codex <code>gpt-5</code> 200k, zai <code>glm-*</code> 128k, moonshot <code>kimi-k2</code> 128k / <code>moonshot-v1-Nk</code> = N×1000, ollama 32k, gateways 200k). Unknown models and <code>llamacpp/default</code> use the 200k fallback. This estimate drives <a href="/docs/providers/sessions/#compaction">compaction</a>. If your server has a smaller window, it can reject a request before automatic compaction starts.</p>
+<h2>Next</h2>
+<ul>
+<li><a href="/docs/providers/permissions/">Permissions</a> — how tool actions are gated.</li>
+<li><a href="/docs/providers/configuration/">Configuration</a> — the full config schema.</li>
+</ul>
+
+    </article>
+  </div>
+  <footer>Haxo is free software under the MIT license. <a href="https://github.com/Haxford/Haxo-Agent">Source on GitHub</a>.</footer>
+</body>
+</html>

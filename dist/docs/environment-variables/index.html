@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Environment variables · haxo docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+  <style>
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color: var(--accent); }
+    nav.top { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 24px; font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace; }
+    nav.top .brand { color:var(--fg); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    nav.top .links a { color:var(--muted); text-decoration:none; margin-left:20px; }
+    nav.top .links a:hover { color:var(--fg); }
+    .ver { border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-size:12px; }
+    .ver:hover { color:var(--fg) !important; }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+    aside { font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace; position:sticky; top:24px; align-self:start; }
+    aside .group { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:11px; margin:18px 0 6px; }
+    aside a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+    aside a:hover { color:var(--fg); }
+    aside a.here { color:var(--accent); }
+    article { min-width:0; }
+    article h1 { font-size:1.9rem; letter-spacing:-0.02em; margin-top:0; }
+    article h2 { border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:2.2em; }
+    article table { border-collapse:collapse; width:100%; margin:1em 0; }
+    article th, article td { border:1px solid var(--border); padding:6px 12px; text-align:left; font-size:0.92em; }
+    article th { background:var(--card); }
+    article code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.9em; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+    article pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+    article pre code { border:none; padding:0; background:none; }
+    article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
+    footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
+    @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <span class="brand"><img src="/logo.svg" width="22" height="22" alt=""> haxo</span> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <div class="links">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <aside>
+    <p class="group">Using haxo</p>
+    <a href="/docs/usage/">CLI and keyboard</a>
+<a href="/docs/commands/">Commands</a>
+<a href="/docs/sessions/">Sessions</a>
+<a href="/docs/troubleshooting/">Troubleshooting</a>
+  
+    <p class="group">Setting up a project</p>
+    <a href="/docs/providers/">Providers</a>
+<a href="/docs/configuration/">Configuration</a>
+<a class="here" href="#">Environment variables</a>
+<a href="/docs/tools/">Tools</a>
+<a href="/docs/extending/">Skills and extensions</a>
+<a href="/docs/permissions/">Permissions</a>
+<a href="/docs/security/">Security and network access</a>
+  
+    <p class="group">Internals</p>
+    <a href="/docs/architecture/">Architecture</a>
+<a href="/docs/session-format/">Session format</a>
+<a href="/docs/development/testing/">Testing</a>
+<a href="/docs/development/security-audit/">Security audit</a>
+<a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a>
+  </aside>
+    <article>
+    <h1>Environment variables</h1>
+<p>Every environment variable haxo reads, grouped by purpose. haxo never requires a variable to be set — each has a fallback.</p>
+<h2>Runtime</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>HAXO_MODEL</code></td>
+<td>Last fallback for the model spec (<code>provider/model</code>): used only when the CLI, the named agent, the project and <a href="/docs/environment-variables/configuration/">config</a> name none. There is no built-in default after it. See <a href="/docs/environment-variables/usage/#model-resolution">model resolution</a>.</td>
+</tr>
+<tr>
+<td><code>HAXO_DATA_DIR</code></td>
+<td>Override the session data root. See <a href="/docs/environment-variables/sessions/#storage-layout">Sessions → storage layout</a>.</td>
+</tr>
+<tr>
+<td><code>HAXO_HOME</code></td>
+<td>Move the <code>~/.haxo</code> tree (skills, extensions, themes, <code>init.md</code>, <code>EXTENDING.md</code>). Mainly for tests and dotfile setups.</td>
+</tr>
+<tr>
+<td><code>HAXO_THEME</code></td>
+<td>TUI theme name; wins over the <code>theme</code> config key. See <a href="/docs/environment-variables/extending/#4-themes">Extending → themes</a>.</td>
+</tr>
+<tr>
+<td><code>HAXO_NO_SYNC=1</code></td>
+<td>Turn off synchronized terminal output (mode 2026) when a terminal mishandles it. Any value other than empty or <code>0</code> turns it off.</td>
+</tr>
+</tbody></table>
+<p>Standard XDG variables are honored:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>XDG_CONFIG_HOME</code></td>
+<td>Base for global config; defaults effect: <code>~/.config/haxo/haxo.json</code>.</td>
+</tr>
+<tr>
+<td><code>XDG_DATA_HOME</code></td>
+<td>Base for sessions/todos; defaults effect: <code>~/.local/share/haxo</code>.</td>
+</tr>
+</tbody></table>
+<h2>Providers</h2>
+<p>API keys — see <a href="/docs/environment-variables/providers/">Providers</a> for the full auth precedence (config key → provider resolver → env var → opencode store):</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ANTHROPIC_API_KEY</code></td>
+<td><code>anthropic</code></td>
+</tr>
+<tr>
+<td><code>OPENAI_API_KEY</code></td>
+<td><code>openai</code></td>
+</tr>
+<tr>
+<td><code>OPENROUTER_API_KEY</code></td>
+<td><code>openrouter</code></td>
+</tr>
+<tr>
+<td><code>OLLAMA_API_KEY</code></td>
+<td><code>ollama</code> — optional; presence switches local-first ollama to the hosted service when no local host is pinned</td>
+</tr>
+<tr>
+<td><code>OLLAMA_HOST</code></td>
+<td><code>ollama</code> — daemon endpoint, default <code>http://localhost:11434/v1</code></td>
+</tr>
+<tr>
+<td><code>Z_AI_API_KEY</code></td>
+<td><code>zai</code></td>
+</tr>
+<tr>
+<td><code>MOONSHOT_API_KEY</code></td>
+<td><code>moonshot</code> (alias <code>kimi</code>)</td>
+</tr>
+<tr>
+<td><code>OPENCODE_API_KEY</code></td>
+<td><code>opencode</code> (opencode zen)</td>
+</tr>
+</tbody></table>
+<p>Local llama.cpp servers are keyless; they take host and label settings instead:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LLAMACPP_HOST</code></td>
+<td>llama.cpp endpoint. <a href="/docs/environment-variables/providers/#llamacpp-llama-server">Automatic discovery</a> uses port 9931 for desktop Llama or 8080 for standalone servers.</td>
+</tr>
+<tr>
+<td><code>LLAMA_CPP_BASE_URL</code></td>
+<td>Alternate endpoint if <code>LLAMACPP_HOST</code> is unset.</td>
+</tr>
+<tr>
+<td><code>LLAMA_ARG_PORT</code></td>
+<td>Local server port if neither host variable is set.</td>
+</tr>
+<tr>
+<td><code>LLAMACPP_MODEL</code></td>
+<td>Add an explicit llama.cpp ID to the discovered list.</td>
+</tr>
+</tbody></table>
+<p>Credential-store overrides:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>OPENCODE_AUTH_PATH</code></td>
+<td>Override the opencode auth store path (default <code>~/.local/share/opencode/auth.json</code>). Read-only access.</td>
+</tr>
+<tr>
+<td><code>CODEX_HOME</code></td>
+<td>Directory containing <code>auth.json</code> and <code>models_cache.json</code>. Defaults to <code>~/.codex</code>.</td>
+</tr>
+<tr>
+<td><code>CODEX_OAUTH_TOKEN_URL</code></td>
+<td>Override the codex OAuth token endpoint if it ever changes from the codex CLI&#39;s public value.</td>
+</tr>
+<tr>
+<td><code>CODEX_OAUTH_CLIENT_ID</code></td>
+<td>Override the codex OAuth client id likewise.</td>
+</tr>
+</tbody></table>
+<h2>Installer</h2>
+<p>Only used by the one-line install script:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>HAXO_VERSION=v0.1.0</code></td>
+<td>Install a specific release instead of the latest.</td>
+</tr>
+<tr>
+<td><code>HAXO_INSTALL_DIR=&lt;dir&gt;</code></td>
+<td>Install somewhere other than <code>~/.local/bin</code>.</td>
+</tr>
+<tr>
+<td><code>HAXO_NO_MODIFY_PATH=1</code></td>
+<td>Never touch your shell rc files.</td>
+</tr>
+<tr>
+<td><code>HAXO_FORCE=1</code></td>
+<td>Reinstall even if the current version is already present.</td>
+</tr>
+<tr>
+<td><code>HAXO_REPO=&lt;owner/repo&gt;</code></td>
+<td>Download releases from a different GitHub repository (default <code>Haxo/Haxo-agent</code>).</td>
+</tr>
+</tbody></table>
+<h2>Next</h2>
+<ul>
+<li><a href="/docs/environment-variables/providers/">Providers</a> — auth precedence and per-provider setup.</li>
+<li><a href="/docs/environment-variables/configuration/">Configuration</a> — the config files these variables interact with.</li>
+</ul>
+
+    </article>
+  </div>
+  <footer>Haxo is free software under the MIT license. <a href="https://github.com/Haxford/Haxo-Agent">Source on GitHub</a>.</footer>
+</body>
+</html>

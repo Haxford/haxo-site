@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security · haxo docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+  <style>
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color: var(--accent); }
+    nav.top { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 24px; font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace; }
+    nav.top .brand { color:var(--fg); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    nav.top .links a { color:var(--muted); text-decoration:none; margin-left:20px; }
+    nav.top .links a:hover { color:var(--fg); }
+    .ver { border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-size:12px; }
+    .ver:hover { color:var(--fg) !important; }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+    aside { font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace; position:sticky; top:24px; align-self:start; }
+    aside .group { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:11px; margin:18px 0 6px; }
+    aside a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+    aside a:hover { color:var(--fg); }
+    aside a.here { color:var(--accent); }
+    article { min-width:0; }
+    article h1 { font-size:1.9rem; letter-spacing:-0.02em; margin-top:0; }
+    article h2 { border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:2.2em; }
+    article table { border-collapse:collapse; width:100%; margin:1em 0; }
+    article th, article td { border:1px solid var(--border); padding:6px 12px; text-align:left; font-size:0.92em; }
+    article th { background:var(--card); }
+    article code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.9em; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+    article pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+    article pre code { border:none; padding:0; background:none; }
+    article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
+    footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
+    @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <span class="brand"><img src="/logo.svg" width="22" height="22" alt=""> haxo</span> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <div class="links">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <aside>
+    <p class="group">Using haxo</p>
+    <a href="/docs/usage/">CLI and keyboard</a>
+<a href="/docs/commands/">Commands</a>
+<a href="/docs/sessions/">Sessions</a>
+<a href="/docs/troubleshooting/">Troubleshooting</a>
+  
+    <p class="group">Setting up a project</p>
+    <a href="/docs/providers/">Providers</a>
+<a href="/docs/configuration/">Configuration</a>
+<a href="/docs/environment-variables/">Environment variables</a>
+<a href="/docs/tools/">Tools</a>
+<a href="/docs/extending/">Skills and extensions</a>
+<a href="/docs/permissions/">Permissions</a>
+<a class="here" href="#">Security and network access</a>
+  
+    <p class="group">Internals</p>
+    <a href="/docs/architecture/">Architecture</a>
+<a href="/docs/session-format/">Session format</a>
+<a href="/docs/development/testing/">Testing</a>
+<a href="/docs/development/security-audit/">Security audit</a>
+<a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a>
+  </aside>
+    <article>
+    <h1>Security</h1>
+<p>How haxo handles trust, credentials, and untrusted content — and what it deliberately does not do.</p>
+<h2>Trust model</h2>
+<p>haxo runs as a single process with the permissions of the user who launched it. There is no sandbox, no container, and no filesystem jail: a <code>bash</code> command the agent runs can do anything your shell can. Treat a session as &quot;this program may modify my workspace and run commands&quot; — because in <code>auto</code> mode, or after an <code>always</code> answer, it will.</p>
+<p>Mitigations are procedural, not architectural:</p>
+<ul>
+<li><a href="/docs/security/permissions/">Permission modes</a> gate every mutating tool call. <code>plan</code> mode denies writes outright and restricts bash to a <a href="/docs/security/permissions/#read-only-bash-allowlist">read-only allowlist</a> that answers &quot;no&quot; to anything it does not positively recognise.</li>
+<li>Compound bash commands are split on every shell boundary and every part must be permitted — approving <code>git status</code> never vouches for <code>git status &amp;&amp; rm -rf /</code>.</li>
+<li>Denials are never remembered. Only approvals persist, and only to machine-local files.</li>
+</ul>
+<p>For defense in depth, run haxo inside a container or VM when working against an untrusted checkout. There is no built-in integration yet.</p>
+<h2>Credentials</h2>
+<p>Where API keys can live, best first:</p>
+<ol>
+<li><strong>Environment variables</strong> (<code>ANTHROPIC_API_KEY</code>, …) — never touch disk.</li>
+<li><strong>opencode&#39;s auth store</strong> (<code>~/.local/share/opencode/auth.json</code>) — read read-only; haxo never writes it.</li>
+<li><strong>Global config</strong> (<code>~/.config/haxo/haxo.json</code>) — written by <code>/connect</code> with mode <code>600</code>. Keys here stay on your machine but sit in a JSON file.</li>
+<li><strong>Project config</strong> — supported but discouraged; flagged at startup (see below).</li>
+</ol>
+<p>Startup inspects all three config layers and prints <code>[security]</code> warnings to stderr before the first turn:</p>
+<ul>
+<li>An <code>apiKey</code> in project config or project-local config — both are easy to commit by accident.</li>
+<li>A credential-bearing global config whose file mode lets group or world read it (with the exact <code>chmod 600</code> to fix it).</li>
+<li>An unknown provider with no <code>baseURL</code>. Use a <a href="/docs/security/providers/#custom-providers">supported adapter</a> even when supplying a custom endpoint.</li>
+</ul>
+<p>The codex token refresh merge-writes back to <code>auth.json</code> preserving unknown fields, with mode <code>600</code>.</p>
+<h2>Machine-local files</h2>
+<p>Two files under <code>.haxo/</code> in a project are machine-local and must not be committed:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Written by</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>settings.local.json</code></td>
+<td>Local configuration</td>
+<td>Machine-specific overrides, including permission rules</td>
+</tr>
+<tr>
+<td><code>state.json</code></td>
+<td><code>/models</code> picker</td>
+<td>Last chosen model spec</td>
+</tr>
+</tbody></table>
+<p>Neither is created in a fresh checkout by haxo itself — add them to <code>.gitignore</code> if you commit projects that use haxo. Treat their contents as untrusted input when reading config: they live inside the workspace the agent writes to.</p>
+<h2>Untrusted content</h2>
+<p>Everything the model reads — repository files, tool output, <code>AGENTS.md</code>, and pages fetched through <a href="/docs/security/tools/#webfetch">webfetch</a> — becomes part of its context. A malicious page or file can attempt prompt injection: instructions that try to make the agent fetch something odd, edit files it should not, or exfiltrate content via another <code>webfetch</code> call.</p>
+<p>The permission engine is the boundary that matters: injected instructions still have to pass the same rules as everything else. Practical guidance:</p>
+<ul>
+<li>Work in <code>build</code> or <code>plan</code> mode when reading untrusted material; deny prompts you did not expect.</li>
+<li>Keep <code>auto</code> mode scoped with <a href="/docs/security/permissions/#scoped-trust"><code>permission.trust</code></a>.</li>
+<li>Prefer explicit <code>deny</code> rules for paths that must never change (e.g. <code>&quot;edit&quot;: { &quot;.github/**&quot;: &quot;deny&quot; }</code>).</li>
+</ul>
+<h2>Network traffic</h2>
+<p>The terminal can fetch the public OpenRouter model catalog on startup and check whether Ollama and llama.cpp are running. A local model alone does not guarantee an offline session. The selected provider receives the model request, including any context and tool results included in that turn. Codex can refresh its login token. See <a href="/docs/security/providers/#attribution">provider attribution</a>.</p>
+<p>Saving a credential in <code>/connect</code> does not send a verification request. Connecting OpenRouter refreshes its public catalog. The updater contacts GitHub. Tools, shell commands and extensions can make their own network requests.</p>
+<h2>Reporting vulnerabilities</h2>
+<p>Follow the <a href="/docs/SECURITY/">private reporting instructions</a>.</p>
+
+    </article>
+  </div>
+  <footer>Haxo is free software under the MIT license. <a href="https://github.com/Haxford/Haxo-Agent">Source on GitHub</a>.</footer>
+</body>
+</html>

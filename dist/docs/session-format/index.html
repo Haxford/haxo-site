@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Session format · haxo docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+  <style>
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color: var(--accent); }
+    nav.top { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 24px; font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace; }
+    nav.top .brand { color:var(--fg); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    nav.top .links a { color:var(--muted); text-decoration:none; margin-left:20px; }
+    nav.top .links a:hover { color:var(--fg); }
+    .ver { border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-size:12px; }
+    .ver:hover { color:var(--fg) !important; }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+    aside { font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace; position:sticky; top:24px; align-self:start; }
+    aside .group { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:11px; margin:18px 0 6px; }
+    aside a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+    aside a:hover { color:var(--fg); }
+    aside a.here { color:var(--accent); }
+    article { min-width:0; }
+    article h1 { font-size:1.9rem; letter-spacing:-0.02em; margin-top:0; }
+    article h2 { border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:2.2em; }
+    article table { border-collapse:collapse; width:100%; margin:1em 0; }
+    article th, article td { border:1px solid var(--border); padding:6px 12px; text-align:left; font-size:0.92em; }
+    article th { background:var(--card); }
+    article code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.9em; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+    article pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+    article pre code { border:none; padding:0; background:none; }
+    article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
+    footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
+    @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <span class="brand"><img src="/logo.svg" width="22" height="22" alt=""> haxo</span> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <div class="links">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <aside>
+    <p class="group">Using haxo</p>
+    <a href="/docs/usage/">CLI and keyboard</a>
+<a href="/docs/commands/">Commands</a>
+<a href="/docs/sessions/">Sessions</a>
+<a href="/docs/troubleshooting/">Troubleshooting</a>
+  
+    <p class="group">Setting up a project</p>
+    <a href="/docs/providers/">Providers</a>
+<a href="/docs/configuration/">Configuration</a>
+<a href="/docs/environment-variables/">Environment variables</a>
+<a href="/docs/tools/">Tools</a>
+<a href="/docs/extending/">Skills and extensions</a>
+<a href="/docs/permissions/">Permissions</a>
+<a href="/docs/security/">Security and network access</a>
+  
+    <p class="group">Internals</p>
+    <a href="/docs/architecture/">Architecture</a>
+<a class="here" href="#">Session format</a>
+<a href="/docs/development/testing/">Testing</a>
+<a href="/docs/development/security-audit/">Security audit</a>
+<a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a>
+  </aside>
+    <article>
+    <h1>Session format</h1>
+<p>haxo persists sessions as append-only JSONL under a per-project directory. This page specifies the on-disk format; <a href="/docs/session-format/sessions/">Sessions</a> covers resume, fork, and compaction behavior.</p>
+<h2>File layout</h2>
+<pre><code>&lt;data root&gt;/projects/&lt;base64url(cwd)&gt;/sessions/&lt;session-id&gt;.jsonl         transcript
+&lt;data root&gt;/projects/&lt;base64url(cwd)&gt;/sessions/&lt;session-id&gt;.meta.json     metadata
+&lt;data root&gt;/projects/&lt;base64url(cwd)&gt;/sessions/&lt;session-id&gt;.todos.json    todo list
+</code></pre>
+<p><code>&lt;data root&gt;</code> resolves to <code>$HAXO_DATA_DIR</code>, <code>$XDG_DATA_HOME/haxo</code>, or <code>~/.local/share/haxo</code>. The project slug is the base64url encoding of the resolved working directory, which keeps sessions per-project.</p>
+<h2>Transcript entries</h2>
+<p>Each line of <code>&lt;id&gt;.jsonl</code> is one JSON object: a snapshot of a single message. The loop appends a new line as an assistant message grows, so multiple snapshots of the same id may exist.</p>
+<p><strong>Load semantics</strong> (<code>loadHistory</code>): replay all lines, deduplicate by <code>id</code>, keep the <strong>last-written</strong> version of each, preserve first-appearance order, skip lines that fail to parse. A corrupt line never blocks a resume.</p>
+<p>A per-file promise queue serializes appends so concurrent writes cannot interleave out of order.</p>
+<h3>Message</h3>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;uuid&quot;,
+  &quot;sessionID&quot;: &quot;uuid&quot;,
+  &quot;role&quot;: &quot;user&quot; | &quot;assistant&quot;,
+  &quot;agent&quot;: &quot;build&quot;,
+  &quot;model&quot;: &quot;openrouter/deepseek/deepseek-chat-v3.1&quot;,
+  &quot;parts&quot;: [ ... ],
+  &quot;usage&quot;: { &quot;input&quot;: 0, &quot;output&quot;: 0 },
+  &quot;error&quot;: &quot;optional error text&quot;,
+  &quot;time&quot;: { &quot;created&quot;: 1755000000000, &quot;completed&quot;: 1755000001234 }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Present</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>always</td>
+<td>Message identity across snapshots; dedup key.</td>
+</tr>
+<tr>
+<td><code>sessionID</code></td>
+<td>always</td>
+<td>Rewritten on fork.</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td>always</td>
+<td><code>user</code> or <code>assistant</code>.</td>
+</tr>
+<tr>
+<td><code>agent</code></td>
+<td>assistant</td>
+<td>Which agent produced it (<code>build</code>, or a subagent name).</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td>assistant</td>
+<td>The <code>&quot;provider/model&quot;</code> spec that generated it.</td>
+</tr>
+<tr>
+<td><code>parts</code></td>
+<td>always</td>
+<td>Ordered content parts — see below.</td>
+</tr>
+<tr>
+<td><code>usage</code></td>
+<td>assistant</td>
+<td>Token counts when known: <code>input</code>, <code>output</code>, optional <code>reasoning</code>. Drives auto-compaction.</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>rare</td>
+<td>Set when the turn failed.</td>
+</tr>
+<tr>
+<td><code>time.created</code></td>
+<td>always</td>
+<td>Epoch milliseconds.</td>
+</tr>
+<tr>
+<td><code>time.completed</code></td>
+<td>finished turns</td>
+<td></td>
+</tr>
+</tbody></table>
+<h3>Parts</h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Shape</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>text</code></td>
+<td><code>{id, type, text}</code></td>
+<td>Prompt or reply text.</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td><code>{id, type, mime, data, source?}</code></td>
+<td>Base64 image contract; reserved for future use — haxo sends text parts only today.</td>
+</tr>
+<tr>
+<td><code>reasoning</code></td>
+<td><code>{id, type, text}</code></td>
+<td>Reasoning summaries from thinking models.</td>
+</tr>
+<tr>
+<td><code>tool</code></td>
+<td><code>{id, type, tool, callID, state}</code></td>
+<td>One per tool invocation.</td>
+</tr>
+</tbody></table>
+<p>Tool part <code>state</code> is a small state machine:</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Extra fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pending</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>running</code></td>
+<td><code>input</code>, <code>time.start</code></td>
+</tr>
+<tr>
+<td><code>completed</code></td>
+<td><code>input</code>, <code>output</code> (text returned to the model), <code>title</code> (UI label), optional <code>metadata</code>, <code>time.start/end</code></td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td><code>input</code>, <code>error</code>, <code>time.start/end</code></td>
+</tr>
+</tbody></table>
+<h3>Compaction summaries</h3>
+<p>A summary is stored as a synthetic <strong>user</strong> message whose first text part begins with <code>[compacted summary of earlier conversation]</code>. Its id is deterministic — <code>compaction-&lt;sessionID&gt;</code> — so a later compaction supersedes the previous summary line instead of stacking another.</p>
+<h2>Metadata file</h2>
+<p><code>&lt;id&gt;.meta.json</code> is rewritten in place:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;uuid&quot;,
+  &quot;title&quot;: &quot;explain src/index.ts&quot;,
+  &quot;directory&quot;: &quot;/home/you/project&quot;,
+  &quot;time&quot;: { &quot;created&quot;: 1755000000000, &quot;updated&quot;: 1755000300000 }
+}
+</code></pre>
+<p>The title starts as <code>&quot;Untitled session&quot;</code> and becomes the first 60 characters of the session&#39;s first prompt. <code>/sessions</code> sorts by <code>time.updated</code>. A missing or corrupt meta file degrades gracefully — the transcript still loads; only picker metadata is lost.</p>
+<h2>Todos file</h2>
+<p><code>&lt;id&gt;.todos.json</code> holds <code>{ &quot;todos&quot;: [{ &quot;id&quot;, &quot;content&quot;, &quot;status&quot; }] }</code> with status <code>pending</code>, <code>in_progress</code>, or <code>completed</code>. Written by <a href="/docs/session-format/tools/#todowrite--todoread"><code>todowrite</code></a>, loaded lazily on resume, absent for fresh sessions.</p>
+<h2>Forking</h2>
+<p><code>forkSession</code> copies every transcript line and the meta under a new uuid, rewriting <code>sessionID</code> on each message and cloning each part. The copy is titled <code>&quot;&lt;original&gt; (fork)&quot;</code>; its todo tracking starts fresh. The original is untouched.</p>
+
+    </article>
+  </div>
+  <footer>Haxo is free software under the MIT license. <a href="https://github.com/Haxford/Haxo-Agent">Source on GitHub</a>.</footer>
+</body>
+</html>

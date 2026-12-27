@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture · haxo docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+  <style>
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color: var(--accent); }
+    nav.top { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 24px; font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace; }
+    nav.top .brand { color:var(--fg); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    nav.top .links a { color:var(--muted); text-decoration:none; margin-left:20px; }
+    nav.top .links a:hover { color:var(--fg); }
+    .ver { border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-size:12px; }
+    .ver:hover { color:var(--fg) !important; }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+    aside { font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace; position:sticky; top:24px; align-self:start; }
+    aside .group { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:11px; margin:18px 0 6px; }
+    aside a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+    aside a:hover { color:var(--fg); }
+    aside a.here { color:var(--accent); }
+    article { min-width:0; }
+    article h1 { font-size:1.9rem; letter-spacing:-0.02em; margin-top:0; }
+    article h2 { border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:2.2em; }
+    article table { border-collapse:collapse; width:100%; margin:1em 0; }
+    article th, article td { border:1px solid var(--border); padding:6px 12px; text-align:left; font-size:0.92em; }
+    article th { background:var(--card); }
+    article code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.9em; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+    article pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+    article pre code { border:none; padding:0; background:none; }
+    article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
+    footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
+    @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <span class="brand"><img src="/logo.svg" width="22" height="22" alt=""> haxo</span> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <div class="links">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <aside>
+    <p class="group">Using haxo</p>
+    <a href="/docs/usage/">CLI and keyboard</a>
+<a href="/docs/commands/">Commands</a>
+<a href="/docs/sessions/">Sessions</a>
+<a href="/docs/troubleshooting/">Troubleshooting</a>
+  
+    <p class="group">Setting up a project</p>
+    <a href="/docs/providers/">Providers</a>
+<a href="/docs/configuration/">Configuration</a>
+<a href="/docs/environment-variables/">Environment variables</a>
+<a href="/docs/tools/">Tools</a>
+<a href="/docs/extending/">Skills and extensions</a>
+<a href="/docs/permissions/">Permissions</a>
+<a href="/docs/security/">Security and network access</a>
+  
+    <p class="group">Internals</p>
+    <a class="here" href="#">Architecture</a>
+<a href="/docs/session-format/">Session format</a>
+<a href="/docs/development/testing/">Testing</a>
+<a href="/docs/development/security-audit/">Security audit</a>
+<a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a>
+  </aside>
+    <article>
+    <h1>Architecture</h1>
+<p>haxo is a single-process agent loop: assemble system prompt + history + tool schemas → stream from the model → execute tool calls (each gated by the permission engine) → feed results back → repeat until the model stops calling tools. All visible state changes flow through one event stream; the Ink TUI reduces them into render state.</p>
+<h2>Loop → events → store</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│  src/index.ts (host)                                        │
+│    parseArgs → loadConfig → openSession                     │
+│    ┌──────────────────────────────────────────────────┐     │
+│    │ runAgentLoop (src/agent/loop.ts)                 │     │
+│    │   assemble system prompt + history + tools      │     │
+│    │   streamText ──▶ one turn                        │     │
+│    │     │                                            │     │
+│    │     ▼  yields AgentEvent                         │     │
+│    │   tool calls? ── askPermission ──▶ run tool      │     │
+│    │     │                  (src/permission/engine)    │     │
+│    │     ▼  append results to conversation            │     │
+│    │   more turns? ──yes──▶ streamText again          │     │
+│    │   no  ──▶ loop.end(reason)                       │     │
+│    └──────────────────────────────────────────────────┘     │
+│           │ AgentEvent stream                               │
+│           ▼                                                 │
+│    createTuiStore.dispatch(event)   (src/tui/store.ts)      │
+│           │ useSyncExternalStore                            │
+│           ▼                                                 │
+│    HaxoApp (src/tui/app.tsx)                             │
+│      &lt;Static&gt; finalized · &lt;Transcript&gt; live tail            │
+│      &lt;Composer&gt; · &lt;StatusBar&gt;                               │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>Key properties:</p>
+<ul>
+<li><strong>One process.</strong> Provider calls, tool execution, permission checks, and the TUI all run in one Bun process. There is no server, no daemon, no language server.</li>
+<li><strong>Events are the only mutation path.</strong> The loop emits <code>AgentEvent</code>s (<code>message.updated</code>, <code>part.updated</code>, <code>part.delta</code>, <code>permission.request</code>, <code>usage</code>, <code>turn.start</code>/<code>end</code>, <code>loop.end</code>, <code>error</code>, <code>notice</code>). The TUI store reduces them; Ink diffs and renders. Print mode (<code>-p</code>) consumes the same stream and writes to stdout/stderr instead.</li>
+<li><strong><code>&lt;Static&gt;</code> for finalized transcript.</strong> Settled messages render inside Ink&#39;s <code>&lt;Static&gt;</code> so streaming re-renders only the in-flight tail, not the whole history. <code>splitTranscript</code> derives the finalized prefix from the message list.</li>
+<li><strong>JSONL append-only.</strong> Each message snapshot is one line; a later line with the same id supersedes earlier ones on load. <a href="/docs/architecture/sessions/">Sessions</a> resume and fork without rewrite.</li>
+</ul>
+<h2>Contracts are frozen</h2>
+<p>Everything in <code>src/types/</code> is fixed. These types define the boundary between the loop, the tools, and the TUI — changing them forces every consumer to change, so they are not edited in flight. If a contract is insufficient, report it; do not modify it. This is enforced by the <a href="/docs/AGENTS/">AGENTS.md</a> rule 1.</p>
+<p>The key contracts:</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>What it pins</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>types/message.ts</code></td>
+<td><code>Message</code>, <code>Part</code> (text/reasoning/tool), <code>TokenUsage</code></td>
+</tr>
+<tr>
+<td><code>types/tool.ts</code></td>
+<td><code>Tool</code>, <code>ToolResult</code>, <code>ToolContext</code>, <code>PermissionRequest</code>/<code>Decision</code></td>
+</tr>
+<tr>
+<td><code>types/events.ts</code></td>
+<td><code>AgentEvent</code>, <code>LoopEndReason</code></td>
+</tr>
+<tr>
+<td><code>types/config.ts</code></td>
+<td><code>HaxoConfig</code>, <code>PermissionRules</code>, <code>PermissionAction</code></td>
+</tr>
+<tr>
+<td><code>types/session.ts</code></td>
+<td><code>SessionInfo</code></td>
+</tr>
+</tbody></table>
+<h2>Permission gates every tool call</h2>
+<p><code>createAskHandler</code> (in <code>src/permission/engine.ts</code>) evaluates the rule set + mode before any tool runs. In the TUI it bridges to the approval dialog via <code>ApprovalBridge</code>; in print mode it denies on <code>ask</code>. Subagents (the <code>task</code> tool) inherit the parent&#39;s mode and rules, with <code>onAsk: () =&gt; &quot;deny&quot;</code> so anything that would prompt the user is refused outright in a subagent.</p>
+<h2>Tools return errors as results</h2>
+<p>A tool that fails returns a <code>ToolResult</code> describing the failure; only programmer errors throw. This keeps the loop running — the model sees the failure as tool output and can recover. Long output (files, bash) is truncated and says so in the result text.</p>
+<h2>Source layout</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/types/</code></td>
+<td>Shared contracts (FROZEN — import, never modify).</td>
+</tr>
+<tr>
+<td><code>src/agent/</code></td>
+<td>Agentic loop, system prompt, retry, compaction.</td>
+</tr>
+<tr>
+<td><code>src/providers/</code></td>
+<td>AI SDK model/provider resolution and auth.</td>
+</tr>
+<tr>
+<td><code>src/tools/</code></td>
+<td>Tool implementations: <code>read</code>, <code>write</code>, <code>edit</code>, <code>bash</code>, <code>glob</code>, <code>grep</code>, <code>todo</code> (read+write), <code>task</code> (subagent), <code>webfetch</code>. Documented in <a href="/docs/architecture/tools/">Tools</a>.</td>
+</tr>
+<tr>
+<td><code>src/permission/</code></td>
+<td>Permission rule engine and always-allow persistence.</td>
+</tr>
+<tr>
+<td><code>src/extend/</code></td>
+<td>Discovery of skills, TypeScript extensions and themes under <code>~/.haxo</code>, and the generated <code>EXTENDING.md</code>.</td>
+</tr>
+<tr>
+<td><code>src/mcp/</code></td>
+<td>MCP client, config loader and tool bridge. The loop does not import it, so a session cannot reach it.</td>
+</tr>
+<tr>
+<td><code>src/budget/</code></td>
+<td>Prototype request-budget calculator with unit tests. The loop does not call it yet.</td>
+</tr>
+<tr>
+<td><code>src/session/</code></td>
+<td>JSONL session persistence, resume, fork.</td>
+</tr>
+<tr>
+<td><code>src/tui/</code></td>
+<td>Ink TUI: transcript, composer, dialogs, slash commands, theme.</td>
+</tr>
+<tr>
+<td><code>src/index.ts</code>, <code>src/config/</code></td>
+<td>Entrypoint, CLI parsing, config loading.</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>Test suites (<code>bun test</code>).</td>
+</tr>
+</tbody></table>
+<h2>Contributing</h2>
+<p>haxo follows <a href="/docs/AGENTS/">AGENTS.md</a> as its convention contract. <a href="/docs/CONTRIBUTING/">Contributing</a> covers setup, the checks a change must pass, and how to document one.</p>
+<p>Docs live in <code>docs/</code>; when behavior changes, update the page that documents it. Start at the <a href="/#documentation">documentation index</a> to find the page for a feature.</p>
+
+    </article>
+  </div>
+  <footer>Haxo is free software under the MIT license. <a href="https://github.com/Haxford/Haxo-Agent">Source on GitHub</a>.</footer>
+</body>
+</html>

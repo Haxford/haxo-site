@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commands · haxo docs</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="apple-touch-icon" href="/logo.svg">
+  <style>
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color: var(--accent); }
+    nav.top { display:flex; justify-content:space-between; align-items:center; max-width:1000px; margin:0 auto; padding:18px 24px; font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace; }
+    nav.top .brand { color:var(--fg); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    nav.top .links a { color:var(--muted); text-decoration:none; margin-left:20px; }
+    nav.top .links a:hover { color:var(--fg); }
+    .ver { border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-size:12px; }
+    .ver:hover { color:var(--fg) !important; }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; display:grid; grid-template-columns:220px 1fr; gap:40px; }
+    aside { font:13px/1.5 ui-monospace,"SF Mono",Menlo,monospace; position:sticky; top:24px; align-self:start; }
+    aside .group { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:11px; margin:18px 0 6px; }
+    aside a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+    aside a:hover { color:var(--fg); }
+    aside a.here { color:var(--accent); }
+    article { min-width:0; }
+    article h1 { font-size:1.9rem; letter-spacing:-0.02em; margin-top:0; }
+    article h2 { border-bottom:1px solid var(--border); padding-bottom:6px; margin-top:2.2em; }
+    article table { border-collapse:collapse; width:100%; margin:1em 0; }
+    article th, article td { border:1px solid var(--border); padding:6px 12px; text-align:left; font-size:0.92em; }
+    article th { background:var(--card); }
+    article code { background:var(--card); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:0.9em; font-family:ui-monospace,"SF Mono",Menlo,monospace; }
+    article pre { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+    article pre code { border:none; padding:0; background:none; }
+    article blockquote { border-left:3px solid var(--accent); margin:1em 0; padding:2px 18px; color:var(--muted); }
+    footer { max-width:1000px; margin:40px auto 0; padding:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.85rem; }
+    @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } aside { position:static; } }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <span class="brand"><img src="/logo.svg" width="22" height="22" alt=""> haxo</span> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <div class="links">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <aside>
+    <p class="group">Using haxo</p>
+    <a href="/docs/usage/">CLI and keyboard</a>
+<a class="here" href="#">Commands</a>
+<a href="/docs/sessions/">Sessions</a>
+<a href="/docs/troubleshooting/">Troubleshooting</a>
+  
+    <p class="group">Setting up a project</p>
+    <a href="/docs/providers/">Providers</a>
+<a href="/docs/configuration/">Configuration</a>
+<a href="/docs/environment-variables/">Environment variables</a>
+<a href="/docs/tools/">Tools</a>
+<a href="/docs/extending/">Skills and extensions</a>
+<a href="/docs/permissions/">Permissions</a>
+<a href="/docs/security/">Security and network access</a>
+  
+    <p class="group">Internals</p>
+    <a href="/docs/architecture/">Architecture</a>
+<a href="/docs/session-format/">Session format</a>
+<a href="/docs/development/testing/">Testing</a>
+<a href="/docs/development/security-audit/">Security audit</a>
+<a href="/docs/decisions/agent-runtime/">Decision: agent runtime</a>
+  </aside>
+    <article>
+    <h1>Commands</h1>
+<p>Type <code>/</code> to see the twelve built-in commands and any <a href="/docs/commands/extending/">extension commands</a>. Use the arrow keys to move, Enter to select and Esc to dismiss.</p>
+<h2>Slash command reference</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+<th>Takes an argument</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/help</code></td>
+<td>Show in-app command and keybinding help.</td>
+<td>No.</td>
+</tr>
+<tr>
+<td><code>/models</code></td>
+<td>Search models across providers. <code>/model</code> is an alias.</td>
+<td>No.</td>
+</tr>
+<tr>
+<td><code>/skills</code></td>
+<td>List the loaded skills and where each came from.</td>
+<td>No.</td>
+</tr>
+<tr>
+<td><code>/agents</code></td>
+<td>List the named agents you can run with <code>--agent</code>.</td>
+<td>No.</td>
+</tr>
+<tr>
+<td><code>/connect</code></td>
+<td>Connect or re-key a provider without leaving the TUI.</td>
+<td>No.</td>
+</tr>
+<tr>
+<td><code>/sessions</code></td>
+<td>Open the session picker for this project.</td>
+<td>No.</td>
+</tr>
+<tr>
+<td><code>/compact</code></td>
+<td>Compact the conversation now. See <a href="/docs/commands/sessions/#compaction">Sessions → compaction</a>.</td>
+<td>No.</td>
+</tr>
+<tr>
+<td><code>/init</code></td>
+<td>Analyze the codebase and create/improve <code>AGENTS.md</code>.</td>
+<td>No (sends a canned prompt).</td>
+</tr>
+<tr>
+<td><code>/mode [build|auto|plan]</code></td>
+<td>Show the three modes or select one by name.</td>
+<td>Optional.</td>
+</tr>
+<tr>
+<td><code>/clear</code></td>
+<td>Start a fresh session.</td>
+<td>No.</td>
+</tr>
+<tr>
+<td><code>/reload</code></td>
+<td>Rescan skills, extensions, and themes. See <a href="/docs/commands/extending/#5-reload">Extending</a>.</td>
+<td>No.</td>
+</tr>
+<tr>
+<td><code>/exit</code></td>
+<td>Quit haxo.</td>
+<td>No.</td>
+</tr>
+</tbody></table>
+<p>The menu stays visible after you finish typing a command. For example, type <code>/mode</code> to inspect each choice or <code>/mode plan</code> to select plan mode directly.</p>
+<p>Unknown commands (anything not in the table and not registered by an extension) open the help panel and emit a notice.</p>
+<h2>Autocomplete</h2>
+<ul>
+<li>Type <code>/</code> to browse six commands at a time. Use <code>↑</code> and <code>↓</code> to move the highlight. Type more letters to narrow the list. If no prefix matches, <code>/hlp</code> still finds <code>/help</code>.</li>
+<li><code>Tab</code> fills in the highlighted command without running it.</li>
+<li><code>Enter</code> opens a highlighted menu directly for <code>/help</code>, <code>/models</code>, <code>/sessions</code>, <code>/connect</code>, <code>/skills</code> and <code>/agents</code>. For other suggestions it fills the command in first. For example, <code>/e</code> then <code>Enter</code> fills in <code>/exit</code>. Press <code>Enter</code> again to quit.</li>
+<li><code>Esc</code> keeps your text and closes the suggestions. Editing the text brings them back.</li>
+</ul>
+<h3>Model picker</h3>
+<p>Type to filter the list. A dot marks the active model. <strong>Enter</strong> selects the highlighted entry or opens setup for a hosted provider that needs credentials. Haxo remembers the model in this project. Local providers open their list even when offline.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tab</td>
+<td>Switch between all models and the provider list.</td>
+</tr>
+<tr>
+<td>Shift+Tab</td>
+<td>Cycle connected providers and all models.</td>
+</tr>
+<tr>
+<td>← / →</td>
+<td>Move between pages.</td>
+</tr>
+<tr>
+<td>Ctrl+U</td>
+<td>Clear the filter.</td>
+</tr>
+<tr>
+<td>Ctrl+R</td>
+<td><a href="/docs/commands/providers/#model-picker">Refresh catalogs</a>.</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>Clear a global search, return from a provider to the list, or close.</td>
+</tr>
+</tbody></table>
+<h2>Keybindings</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Enter</code></td>
+<td>Send the prompt, or run the current slash command; with the slash popup open it selects instead of sending.</td>
+</tr>
+<tr>
+<td><code>Esc</code></td>
+<td>Deny a pending permission request; back the model picker out one level; close any open overlay; dismiss the slash popup; abort the running turn once no picker or overlay is open.</td>
+</tr>
+<tr>
+<td><code>Tab</code></td>
+<td>Complete the highlighted command without running it; otherwise cycle permission mode — only when the composer is empty, idle, and no overlay is open.</td>
+</tr>
+<tr>
+<td><code>↑</code> / <code>↓</code></td>
+<td>Navigate prompt history in the composer, or a picker list when an overlay is open.</td>
+</tr>
+<tr>
+<td><code>a</code> / <code>l</code> / <code>d</code></td>
+<td>Allow once, allow matching actions during this turn, or deny.</td>
+</tr>
+<tr>
+<td><code>ctrl+o</code></td>
+<td>Expand or collapse tool output, or the pending change preview during approval.</td>
+</tr>
+<tr>
+<td><code>ctrl+c</code></td>
+<td>Interrupt the run; pressed twice in a row when idle, quit.</td>
+</tr>
+</tbody></table>
+<p><code>Esc</code> has a strict precedence: a pending permission dialog is modal and consumes <code>Esc</code> as a denial first, and the <code>/connect</code> dialog is modal too. The model picker backs out one level at a time — from the model list to the provider list, then closed — and any other open overlay (help, sessions picker, listing) closes before <code>Esc</code> can abort a running turn. With nothing open and a turn running, <code>Esc</code> aborts the turn.</p>
+<p><code>ctrl+c</code> outranks everything, including a pending permission dialog. When the composer is idle it arms an exit confirmation — the second press quits; any other key cancels it.</p>
+<h2>Permission dialog</h2>
+<p>When a tool action lands on <code>ask</code> in <code>build</code> mode, a dialog renders inline above the composer with the tool name, subject, and a preview of the arguments. Press:</p>
+<ul>
+<li><code>a</code> — allow this one request.</li>
+<li><code>l</code> — allow requests matching the displayed scope through the end of this turn.</li>
+<li><code>d</code> — deny the request.</li>
+<li><code>Esc</code> — deny.</li>
+</ul>
+<p>For edits the dialog previews the requested removals and additions. A write shows the proposed file contents. <strong>Ctrl+O</strong> expands the first six lines to a maximum of 40. A partial preview leaves some content unseen. Deny if you need a smaller change to review. See <a href="/docs/commands/permissions/#approval-scope">approval scope</a>.</p>
+<h2>Next</h2>
+<ul>
+<li><a href="/docs/commands/usage/">Usage</a> - the CLI flags and interactive-mode behavior behind these commands.</li>
+<li><a href="/docs/commands/permissions/">Permissions</a> - the three modes and rule syntax.</li>
+<li><a href="/docs/commands/sessions/">Sessions</a> - <code>/sessions</code>, <code>/compact</code>, and <code>/clear</code> in detail.</li>
+</ul>
+
+    </article>
+  </div>
+  <footer>Haxo is free software under the MIT license. <a href="https://github.com/Haxford/Haxo-Agent">Source on GitHub</a>.</footer>
+</body>
+</html>
