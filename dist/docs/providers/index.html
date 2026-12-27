@@ -269,11 +269,11 @@
 <p>When enabled, verification accepts a successful response and reports authentication, network and status errors before saving.</p>
 <h2>Attribution</h2>
 <p>Every outbound request identifies this client. OpenRouter reads <code>HTTP-Referer</code> and <code>X-Title</code>, which drive the per-app attribution on your OpenRouter dashboard:</p>
-<pre><code>HTTP-Referer: https://haxo.dev/haxo-agent
+<pre><code>HTTP-Referer: https://haxo.haxford.dev
 X-Title: Haxo-Agent
 </code></pre>
 <p>Every other provider gets a conventional <code>User-Agent</code> instead:</p>
-<pre><code>User-Agent: Haxo-Agent/0.1.1 (+https://haxo.dev/haxo-agent)
+<pre><code>User-Agent: Haxo-Agent/0.2.0 (+https://haxo.haxford.dev)
 </code></pre>
 <p>The client name, URL and version come from <code>src/providers/attribution.ts</code>. The version matches <code>package.json</code> and the terminal banner.</p>
 <h2>Model picker</h2>

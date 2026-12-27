@@ -1,7 +1,7 @@
 // Builds the site into dist/: the landing page, the installer synced from
 // Haxo-Agent main, and the docs pages rendered from Haxo-Agent's docs/ — so
 // both can never drift from the source of truth.
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { marked } from "marked";
 
 const RAW = "https://raw.githubusercontent.com/Haxford/Haxo-Agent/main";
@@ -169,6 +169,9 @@ function page(slug, title, body) {
 }
 
 const dist = "dist";
+// Stale files from previous builds must not ship: a page deleted from the
+// source repo would otherwise live forever in the artifact.
+await rm(dist, { recursive: true, force: true });
 await mkdir(`${dist}/docs`, { recursive: true });
 
 // Version badge: the latest release tag, baked in at build time.
