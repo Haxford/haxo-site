@@ -36,10 +36,16 @@ const GROUPS = [
 ];
 const ALL = GROUPS.flatMap(([, pages]) => pages);
 
-async function fetchText(url) {
-  const res = await fetch(url, { headers: { "user-agent": "haxo-site build" } });
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res.text();
+async function fetchText(url, tries = 4) {
+  for (let i = 1; i <= tries; i++) {
+    const res = await fetch(url, { headers: { "user-agent": "haxo-site build" } });
+    if (res.ok) return res.text();
+    if (i === tries) throw new Error(`${res.status} ${url}`);
+    // raw.githubusercontent throws transient 404s after pushes and occasional
+    // 5xx; wait it out instead of failing the deploy.
+    await new Promise((r) => setTimeout(r, i * 5000));
+  }
+  throw new Error("unreachable");
 }
 
 const GITHUB = "https://github.com/Haxford/Haxo-Agent";
