@@ -7,9 +7,6 @@ import { marked } from "marked";
 const RAW = "https://raw.githubusercontent.com/Haxford/Haxo-Agent/main";
 const LATEST = "https://api.github.com/repos/Haxford/Haxo-Agent/releases/latest";
 
-// contributor-facing ADR: built and linked, but kept out of the sidebar.
-const HIDDEN = [["decisions/agent-runtime", "Decision: agent runtime"]];
-
 const GROUPS = [
   ["Get started", [
     ["quickstart", "Quickstart"],
@@ -36,7 +33,7 @@ const GROUPS = [
     ["development/security-audit", "Security audit"],
   ]],
 ];
-const ALL = [...GROUPS.flatMap(([, pages]) => pages), ...HIDDEN];
+const ALL = GROUPS.flatMap(([, pages]) => pages);
 
 async function fetchText(url, tries = 4) {
   for (let i = 1; i <= tries; i++) {
