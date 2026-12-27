@@ -94,6 +94,9 @@ function page(slug, title, body) {
   <style>
     :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#7ee787; --card:#161b22; }
     :root[data-theme="light"] { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --border:#d1d9e0; --accent:#0f5c2e; --card:#f6f8fa; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .brand .bar-cursor { animation: blink 1.1s steps(1) infinite; }
+    @media (prefers-reduced-motion: reduce) { .brand .bar-cursor { animation: none; } }
     a, button { transition: color .18s ease, border-color .18s ease; }
     .theme { background:transparent; border:1px solid var(--border); border-radius:6px; width:30px; height:26px; cursor:pointer; color:var(--muted); display:inline-flex; align-items:center; justify-content:center; padding:0; margin-left:22px; }
     .theme:hover { color:var(--fg); border-color:var(--muted); }
@@ -131,7 +134,7 @@ function page(slug, title, body) {
 </head>
 <body>
   <nav class="top">
-    <a class="brand" href="/" aria-label="haxo home"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0d1117"/><rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#30363d" stroke-width="2"/><polyline points="20,19 34,32 20,45" fill="none" stroke="#7ee787" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect class="logo-cursor" x="41" y="26" width="9" height="13" fill="#e6edf3"/></svg> haxo</a> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
+    <a class="brand" href="/" aria-label="haxo home" style="font-size:16px"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0d1117"/><rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#30363d" stroke-width="2"/><polyline points="20,19 34,32 20,45" fill="none" stroke="#7ee787" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="41" y="26" width="9" height="13" fill="#e6edf3"/></svg> haxo<span class="bar-cursor" style="color:var(--accent)">▌</span></a> <a class="ver" href="https://github.com/Haxford/Haxo-Agent/releases/latest">__VERSION__</a>
     <div class="links">
       <a href="/docs/">Docs</a>
       <a href="https://github.com/Haxford/Haxo-Agent">GitHub</a>
