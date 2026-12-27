@@ -106,10 +106,10 @@
 <li><strong>One process.</strong> Provider calls, tool execution, permission checks, and the TUI all run in one Bun process. There is no server, no daemon, no language server.</li>
 <li><strong>Events are the only mutation path.</strong> The loop emits <code>AgentEvent</code>s (<code>message.updated</code>, <code>part.updated</code>, <code>part.delta</code>, <code>permission.request</code>, <code>usage</code>, <code>turn.start</code>/<code>end</code>, <code>loop.end</code>, <code>error</code>, <code>notice</code>). The TUI store reduces them; Ink diffs and renders. Print mode (<code>-p</code>) consumes the same stream and writes to stdout/stderr instead.</li>
 <li><strong><code>&lt;Static&gt;</code> for finalized transcript.</strong> Settled messages render inside Ink&#39;s <code>&lt;Static&gt;</code> so streaming re-renders only the in-flight tail, not the whole history. <code>splitTranscript</code> derives the finalized prefix from the message list.</li>
-<li><strong>JSONL append-only.</strong> Each message snapshot is one line; a later line with the same id supersedes earlier ones on load. <a href="/docs/architecture/sessions/">Sessions</a> resume and fork without rewrite.</li>
+<li><strong>JSONL append-only.</strong> Each message snapshot is one line; a later line with the same id supersedes earlier ones on load. <a href="https://github.com/Haxford/Haxo-Agent/blob/main/sessions.md">Sessions</a> resume and fork without rewrite.</li>
 </ul>
 <h2>Contracts are frozen</h2>
-<p>Everything in <code>src/types/</code> is fixed. These types define the boundary between the loop, the tools, and the TUI — changing them forces every consumer to change, so they are not edited in flight. If a contract is insufficient, report it; do not modify it. This is enforced by the <a href="/docs/AGENTS/">AGENTS.md</a> rule 1.</p>
+<p>Everything in <code>src/types/</code> is fixed. These types define the boundary between the loop, the tools, and the TUI — changing them forces every consumer to change, so they are not edited in flight. If a contract is insufficient, report it; do not modify it. This is enforced by the <a href="https://github.com/Haxford/Haxo-Agent/blob/main/AGENTS.md">AGENTS.md</a> rule 1.</p>
 <p>The key contracts:</p>
 <table>
 <thead>
@@ -165,7 +165,7 @@
 </tr>
 <tr>
 <td><code>src/tools/</code></td>
-<td>Tool implementations: <code>read</code>, <code>write</code>, <code>edit</code>, <code>bash</code>, <code>glob</code>, <code>grep</code>, <code>todo</code> (read+write), <code>task</code> (subagent), <code>webfetch</code>. Documented in <a href="/docs/architecture/tools/">Tools</a>.</td>
+<td>Tool implementations: <code>read</code>, <code>write</code>, <code>edit</code>, <code>bash</code>, <code>glob</code>, <code>grep</code>, <code>todo</code> (read+write), <code>task</code> (subagent), <code>webfetch</code>. Documented in <a href="https://github.com/Haxford/Haxo-Agent/blob/main/tools.md">Tools</a>.</td>
 </tr>
 <tr>
 <td><code>src/permission/</code></td>
@@ -201,8 +201,8 @@
 </tr>
 </tbody></table>
 <h2>Contributing</h2>
-<p>haxo follows <a href="/docs/AGENTS/">AGENTS.md</a> as its convention contract. <a href="/docs/CONTRIBUTING/">Contributing</a> covers setup, the checks a change must pass, and how to document one.</p>
-<p>Docs live in <code>docs/</code>; when behavior changes, update the page that documents it. Start at the <a href="/#documentation">documentation index</a> to find the page for a feature.</p>
+<p>haxo follows <a href="https://github.com/Haxford/Haxo-Agent/blob/main/AGENTS.md">AGENTS.md</a> as its convention contract. <a href="https://github.com/Haxford/Haxo-Agent/blob/main/CONTRIBUTING.md">Contributing</a> covers setup, the checks a change must pass, and how to document one.</p>
+<p>Docs live in <code>docs/</code>; when behavior changes, update the page that documents it. Start at the <a href="/docs/">documentation index</a> to find the page for a feature.</p>
 
     </article>
   </div>

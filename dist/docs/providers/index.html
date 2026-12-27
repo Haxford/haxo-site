@@ -74,7 +74,7 @@
   </aside>
     <article>
     <h1>Providers</h1>
-<p>haxo resolves models through nine built-in providers. A model is always referenced as a <code>&quot;provider/model&quot;</code> spec — the spec splits on the <strong>first</strong> slash, so model ids may themselves contain slashes (e.g. <code>openrouter/anthropic/claude-sonnet-5</code>). There is no built-in default: which model runs is decided by <a href="/docs/providers/usage/#model-resolution">model resolution</a>, and <code>HAXO_MODEL</code> is only the last fallback.</p>
+<p>haxo resolves models through nine built-in providers. A model is always referenced as a <code>&quot;provider/model&quot;</code> spec — the spec splits on the <strong>first</strong> slash, so model ids may themselves contain slashes (e.g. <code>openrouter/anthropic/claude-sonnet-5</code>). There is no built-in default: which model runs is decided by <a href="https://github.com/Haxford/Haxo-Agent/blob/main/usage.md#model-resolution">model resolution</a>, and <code>HAXO_MODEL</code> is only the last fallback.</p>
 <h2>Built-in providers</h2>
 <table>
 <thead>
@@ -144,13 +144,13 @@
 <h2>Auth precedence</h2>
 <p>For any provider, credentials are tried in this order (first non-empty wins):</p>
 <ol>
-<li><code>providers.&lt;name&gt;.apiKey</code> in <a href="/docs/providers/configuration/">config</a>.</li>
+<li><code>providers.&lt;name&gt;.apiKey</code> in <a href="https://github.com/Haxford/Haxo-Agent/blob/main/configuration.md">config</a>.</li>
 <li>The provider&#39;s own resolver (codex login file, ollama&#39;s local daemon).</li>
 <li>The provider&#39;s env key (e.g. <code>ANTHROPIC_API_KEY</code>).</li>
 <li>opencode&#39;s auth store at <code>~/.local/share/opencode/auth.json</code> (read-only, <code>{type:&quot;api&quot;,key}</code> entries only — <code>oauth</code> entries are ignored because haxo cannot refresh them). Override the path with <code>OPENCODE_AUTH_PATH</code>.</li>
 </ol>
 <h3>Security note</h3>
-<p>Keep keys out of project config, including provider entries. Use an environment variable, the read-only OpenCode credential fallback or Haxo&#39;s global configuration. A project entry for the same provider replaces its global settings. See <a href="/docs/providers/configuration/">configuration</a>.</p>
+<p>Keep keys out of project config, including provider entries. Use an environment variable, the read-only OpenCode credential fallback or Haxo&#39;s global configuration. A project entry for the same provider replaces its global settings. See <a href="https://github.com/Haxford/Haxo-Agent/blob/main/configuration.md">configuration</a>.</p>
 <h2>Ollama: local vs cloud</h2>
 <p>Ollama is local-first — no key is needed against a local daemon at <code>http://localhost:11434</code>. Set <code>OLLAMA_HOST</code> to point elsewhere. When <code>OLLAMA_API_KEY</code> is set and no local host is pinned (or the host contains <code>ollama.com</code>), haxo targets the hosted service at <code>https://ollama.com/v1</code> instead.</p>
 <p>Haxo reads model names from <code>GET /api/tags</code>. You can search the tag as well as the name. If the list is empty, add a model on the server and press <strong>Ctrl+R</strong> in the Ollama list.</p>
@@ -264,11 +264,11 @@ X-Title: Haxo-Agent
 </code></pre>
 <p>A new name alone cannot define a protocol. The picker skips entries the runtime cannot resolve. Only use trusted endpoints because the server receives your prompt and any applicable credentials.</p>
 <h2>Context windows</h2>
-<p>haxo keeps a small static table of context limits per provider/model family (Anthropic <code>claude-*</code> 200k, OpenAI <code>gpt-4o</code>/<code>gpt-5</code> 128k, <code>o*</code> 200k, codex <code>gpt-5</code> 200k, zai <code>glm-*</code> 128k, moonshot <code>kimi-k2</code> 128k / <code>moonshot-v1-Nk</code> = N×1000, ollama 32k, gateways 200k). Unknown models and <code>llamacpp/default</code> use the 200k fallback. This estimate drives <a href="/docs/providers/sessions/#compaction">compaction</a>. If your server has a smaller window, it can reject a request before automatic compaction starts.</p>
+<p>haxo keeps a small static table of context limits per provider/model family (Anthropic <code>claude-*</code> 200k, OpenAI <code>gpt-4o</code>/<code>gpt-5</code> 128k, <code>o*</code> 200k, codex <code>gpt-5</code> 200k, zai <code>glm-*</code> 128k, moonshot <code>kimi-k2</code> 128k / <code>moonshot-v1-Nk</code> = N×1000, ollama 32k, gateways 200k). Unknown models and <code>llamacpp/default</code> use the 200k fallback. This estimate drives <a href="https://github.com/Haxford/Haxo-Agent/blob/main/sessions.md#compaction">compaction</a>. If your server has a smaller window, it can reject a request before automatic compaction starts.</p>
 <h2>Next</h2>
 <ul>
-<li><a href="/docs/providers/permissions/">Permissions</a> — how tool actions are gated.</li>
-<li><a href="/docs/providers/configuration/">Configuration</a> — the full config schema.</li>
+<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/permissions.md">Permissions</a> — how tool actions are gated.</li>
+<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/configuration.md">Configuration</a> — the full config schema.</li>
 </ul>
 
     </article>

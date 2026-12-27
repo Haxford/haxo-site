@@ -120,7 +120,7 @@
       <div>
         <h1>There are many coding agents. This one is <em>yours</em>.</h1>
         <p class="sub">A minimal coding agent for your terminal. Per-project model selection, plan and build modes, sessions that resume from plain files — no account, no daemon.</p>
-        <div class="install"><button class="copy" id="copy" type="button">copy</button><span class="prompt">$ </span>curl -fsSL https://haxo.haxford.dev/install.sh | bash</div>
+        <div class="install" id="install"><button class="copy" id="copy" type="button">copy</button><span class="prompt">$ </span>curl -fsSL https://haxo.haxford.dev/install.sh | bash</div>
         <br>
         <a class="quickstart-link" href="/docs/quickstart/">Read the quickstart →</a>
       </div>
@@ -186,6 +186,57 @@
           <li>Forking a conversation is copying a file — try two approaches, keep both.</li>
           <li>Queued prompts survive an interrupt; up-arrow pulls one back for editing.</li>
           <li>Compaction keeps long sessions inside the context window.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="split">
+      <div>
+        <h2>Nothing mutates without a <em>decision</em>.</h2>
+        <p><code>git status &amp;&amp; rm -rf /</code> is not one decision — it's two. Haxo splits a shell command on every <code>&amp;&amp;</code>, <code>;</code>, and <code>|</code>, and judges each piece on its own merits. An allow rule for one command is never a blank cheque for whatever rides in beside it.</p>
+        <p>Proposed edits show their diff and the permission scope they'd run under before you approve.</p>
+        <ul>
+          <li>Plan mode is read-only by design — explore before anything changes.</li>
+          <li>Tool failures return to the model as results, not throws — the loop self-corrects.</li>
+          <li>Subagents inherit the rules, and anything that would prompt is denied outright.</li>
+        </ul>
+      </div>
+      <div class="tw" aria-hidden="true">
+        <div class="tw-bar"><span class="tw-dot"></span><span class="tw-dot"></span><span class="tw-dot"></span></div>
+        <div class="tw-body">
+          <div><span class="g">△</span> edit file · write <span class="dim">· awaiting approval</span></div>
+          <div>Fix the retry loop so backoff resets on success</div>
+          <div class="dim">- for (;;) retry(attempt++);</div>
+          <div class="g">+ do { retry(attempt++); } while (failed);</div>
+          <div class="dim">ctrl+o expand preview</div>
+          <div class="dim">Matching this turn · this file</div>
+          <div><span class="g">[a]</span> allow once  <span class="g">[l]</span> allow matching  <span style="color:#f85149">[d]</span> deny  <span class="dim">esc deny</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="tw" aria-hidden="true">
+        <div class="tw-bar"><span class="tw-dot"></span><span class="tw-dot"></span><span class="tw-dot"></span></div>
+        <div class="tw-body">
+          <div class="bar">write ~/.haxo/skills/release/SKILL.md</div>
+          <div class="dim">---</div>
+          <div>name: release</div>
+          <div>description: Cut a release — version bump, changelog, tag, GitHub release.</div>
+          <div class="dim">---</div>
+          <div class="sep"></div>
+          <div><span class="g">✓</span> Added the release skill. Run <span class="g">/reload</span> to load it.</div>
+          <div class="foot"><span>~/.haxo/skills</span><span>1 skill indexed</span></div>
+        </div>
+      </div>
+      <div>
+        <h2>Teach it once. It remembers <em>forever</em>.</h2>
+        <p>A skill is a folder with one file: a one-line description and a body. Haxo indexes the description at startup — a line per skill, nothing more — and only reads the body when the model decides it's actually relevant.</p>
+        <p>Teach it your release process once and it's there for every session after, in every project, for free until the moment it's used.</p>
+        <ul>
+          <li>Extensions (commands, tools, lifecycle hooks) and themes: plain files, no build step.</li>
+          <li>Named agents in <code>.haxo/agents/*.md</code> pin their own model, mode, and tool allowlist.</li>
+          <li><code>/reload</code> picks up changes without restarting the session.</li>
         </ul>
       </div>
     </div>

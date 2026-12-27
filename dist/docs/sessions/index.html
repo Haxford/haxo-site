@@ -135,9 +135,9 @@
 <p>Retry is classifier-driven (not the AI SDK&#39;s own <code>maxRetries</code>, which is set to 0): transient failures (429 without a quota marker, 5xx, network resets, timeouts) retry with exponential backoff (2s → 4s → 8s, capped at 60s, ±25% jitter). Quota/billing errors (<code>insufficient_quota</code>, <code>payment required</code>, <code>out of credit</code>) fail fast — they cannot succeed until a human tops up the account. A server <code>Retry-After</code> header wins outright. Retry only happens before any output has been emitted; once the user has seen a token, the turn is not retried.</p>
 <h2>Next</h2>
 <ul>
-<li><a href="/docs/sessions/session-format/">Session format</a> - the JSONL schema, entry types, and load semantics.</li>
-<li><a href="/docs/sessions/architecture/">Architecture</a> - the loop, events, and store in one diagram.</li>
-<li><a href="/docs/sessions/configuration/">Configuration</a> - <code>autoCompactAt</code> and <code>maxTurns</code>.</li>
+<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/session-format.md">Session format</a> - the JSONL schema, entry types, and load semantics.</li>
+<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/architecture.md">Architecture</a> - the loop, events, and store in one diagram.</li>
+<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/configuration.md">Configuration</a> - <code>autoCompactAt</code> and <code>maxTurns</code>.</li>
 </ul>
 
     </article>

@@ -74,7 +74,7 @@
   </aside>
     <article>
     <h1>Using haxo</h1>
-<p>This page covers the CLI, interactive mode, context files, and non-interactive use. For what you see on screen during a first run, see <a href="/#first-run">First run</a>.</p>
+<p>This page covers the CLI, interactive mode, context files, and non-interactive use. For what you see on screen during a first run, see <a href="/docs/quickstart/">First run</a>.</p>
 <h2>CLI reference</h2>
 <pre><code>haxo [prompt...]          Start a session, optionally with an initial prompt
 haxo -c                   Resume the most recent session for this directory
@@ -95,7 +95,7 @@ Options:
 <p>Notes:</p>
 <ul>
 <li>Unquoted prompt words are joined with spaces. Use <code>--</code> before a prompt that starts with a flag, as in <code>haxo -- --help is missing from the guide</code>. Only <code>haxo update</code> by itself runs the updater.</li>
-<li>Unknown flags and invalid modes exit with code 2. The modes are <code>build</code>, <code>auto</code> and <code>plan</code>. See <a href="/docs/usage/permissions/">Permissions</a>.</li>
+<li>Unknown flags and invalid modes exit with code 2. The modes are <code>build</code>, <code>auto</code> and <code>plan</code>. See <a href="https://github.com/Haxford/Haxo-Agent/blob/main/permissions.md">Permissions</a>.</li>
 <li>Interactive mode requires a TTY. Piping stdout without <code>-p</code> exits with code 2 and a hint to use print mode.</li>
 </ul>
 <h2>Model resolution</h2>
@@ -104,12 +104,12 @@ Options:
 <li><code>-m</code> / <code>--model</code> on the command line (per-run override).</li>
 <li>The named agent&#39;s own <code>model</code> field, when <code>--agent</code> selects an agent that names one.</li>
 <li>The project&#39;s saved model in <code>.haxo/state.json</code> — written when you pick a model in the <code>/models</code> picker, so your choice survives restarts.</li>
-<li>The <code>model</code> field in the merged <a href="/docs/usage/configuration/">config</a>.</li>
+<li>The <code>model</code> field in the merged <a href="https://github.com/Haxford/Haxo-Agent/blob/main/configuration.md">config</a>.</li>
 <li><code>HAXO_MODEL</code> in the environment.</li>
 </ol>
 <p>With no model configured, the terminal opens the provider picker. Type to filter, press Enter, save a key if prompted and select a model. A prompt passed on the command line stays in the composer until you send it. With a model already selected, Haxo sends that initial prompt on startup.</p>
 <p>Print mode requires a model and exits with code 2 if none is available. Pass <code>-m</code> in scripts that require a particular model.</p>
-<p>See <a href="/docs/usage/providers/">Providers</a> for the spec format and every built-in provider.</p>
+<p>See <a href="https://github.com/Haxford/Haxo-Agent/blob/main/providers.md">Providers</a> for the spec format and every built-in provider.</p>
 <h2>Interactive mode</h2>
 <p>The TUI has three regions:</p>
 <ul>
@@ -120,10 +120,10 @@ Options:
 <p>Key behaviors:</p>
 <ul>
 <li><strong>Enter</strong> sends, or selects from the slash popup: the six read-only menu commands (<code>/help</code>, <code>/models</code>, <code>/sessions</code>, <code>/connect</code>, <code>/skills</code>, <code>/agents</code>) open directly from the popup; anything else is only completed, and a second <code>Enter</code> runs it.</li>
-<li><strong>Esc</strong> denies a pending permission request, backs the model picker out one level, closes any open overlay, and only then aborts a running turn — see the precedence rules in <a href="/docs/usage/commands/#keybindings">Commands</a>.</li>
+<li><strong>Esc</strong> denies a pending permission request, backs the model picker out one level, closes any open overlay, and only then aborts a running turn — see the precedence rules in <a href="https://github.com/Haxford/Haxo-Agent/blob/main/commands.md#keybindings">Commands</a>.</li>
 <li><strong>Tab</strong> completes a suggestion without running it, or cycles permission mode when the composer is empty and idle.</li>
 <li>Prompt history is available with <code>↑</code>/<code>↓</code> in the composer.</li>
-<li>Slash commands autocomplete from <code>/</code> — see <a href="/docs/usage/commands/">Commands</a>.</li>
+<li>Slash commands autocomplete from <code>/</code> — see <a href="https://github.com/Haxford/Haxo-Agent/blob/main/commands.md">Commands</a>.</li>
 </ul>
 <p>The first prompt of a session also names it: the title is set from the first 60 characters unless you resumed a titled session.</p>
 <h2>Context files</h2>
@@ -153,7 +153,7 @@ Options:
 </tr>
 </tbody></table>
 <p>Each file is plain Markdown without frontmatter and enters the system prompt verbatim — coding conventions, test commands, things to avoid. Missing, empty and unreadable files are skipped silently. There is no parent-directory search: if you start haxo in <code>packages/app</code>, haxo reads <code>packages/app/AGENTS.md</code>, not the repo root&#39;s.</p>
-<p><code>~/.haxo</code> can be moved with <code>HAXO_HOME</code> — see <a href="/docs/usage/environment-variables/">Environment variables</a>. The full guide, with examples and the reasoning behind the order, is <a href="/docs/usage/extending/#1-standing-context">Extending → standing context</a>.</p>
+<p><code>~/.haxo</code> can be moved with <code>HAXO_HOME</code> — see <a href="https://github.com/Haxford/Haxo-Agent/blob/main/environment-variables.md">Environment variables</a>. The full guide, with examples and the reasoning behind the order, is <a href="https://github.com/Haxford/Haxo-Agent/blob/main/extending.md#1-standing-context">Extending → standing context</a>.</p>
 <p>A minimal <code>AGENTS.md</code>:</p>
 <pre><code class="language-markdown"># Project instructions
 
@@ -171,7 +171,7 @@ haxo -p --mode auto &quot;run bun test and report failures&quot;
 <p>Behavior:</p>
 <ul>
 <li>Assistant text streams to <strong>stdout</strong>; tool status lines (<code>[tool:bash] completed</code>) and notices/errors go to <strong>stderr</strong>.</li>
-<li>Gated actions are denied — there is no UI to ask. Explicit <code>allow</code> rules still run, so you can pre-approve specific commands via <a href="/docs/usage/configuration/">config</a>; or use <code>--mode auto</code> to allow everything not explicitly denied.</li>
+<li>Gated actions are denied — there is no UI to ask. Explicit <code>allow</code> rules still run, so you can pre-approve specific commands via <a href="https://github.com/Haxford/Haxo-Agent/blob/main/configuration.md">config</a>; or use <code>--mode auto</code> to allow everything not explicitly denied.</li>
 <li>Exit code is <code>0</code> normally, <code>1</code> when the loop ended with an error, <code>2</code> for usage errors (no prompt, no TTY).</li>
 <li>A session file is written like any other run, so <code>haxo -c</code> afterwards picks up where the script left off.</li>
 </ul>
@@ -179,19 +179,19 @@ haxo -p --mode auto &quot;run bun test and report failures&quot;
 <h3>Pick a model</h3>
 <pre><code class="language-bash">haxo -m anthropic/claude-sonnet-5
 </code></pre>
-<p>Inside Haxo, type <code>/models</code> and search by provider or model ID. Use Tab to browse providers and Enter to choose. To replace an existing key, use <a href="/docs/usage/providers/#connect"><code>/connect</code></a>.</p>
+<p>Inside Haxo, type <code>/models</code> and search by provider or model ID. Use Tab to browse providers and Enter to choose. To replace an existing key, use <a href="https://github.com/Haxford/Haxo-Agent/blob/main/providers.md#connect"><code>/connect</code></a>.</p>
 <h3>Approve fewer prompts</h3>
-<p>Read the displayed scope and press <code>l</code> to allow matches during this turn. To make a lasting change, set specific <a href="/docs/usage/permissions/#rules">permission rules</a>.</p>
+<p>Read the displayed scope and press <code>l</code> to allow matches during this turn. To make a lasting change, set specific <a href="https://github.com/Haxford/Haxo-Agent/blob/main/permissions.md#rules">permission rules</a>.</p>
 <h3>Work read-only</h3>
-<p><code>haxo --mode plan</code> denies all writes and restricts bash to a <a href="/docs/usage/permissions/#read-only-bash-allowlist">read-only allowlist</a>. Subagents inherit the mode.</p>
+<p><code>haxo --mode plan</code> denies all writes and restricts bash to a <a href="https://github.com/Haxford/Haxo-Agent/blob/main/permissions.md#read-only-bash-allowlist">read-only allowlist</a>. Subagents inherit the mode.</p>
 <h3>Continue later</h3>
-<p>Sessions are saved automatically — see <a href="/docs/usage/sessions/">Sessions</a> for resume, fork, and compaction.</p>
+<p>Sessions are saved automatically — see <a href="https://github.com/Haxford/Haxo-Agent/blob/main/sessions.md">Sessions</a> for resume, fork, and compaction.</p>
 <h2>Next steps</h2>
 <ul>
-<li><a href="/docs/usage/tools/">Tools</a> — what each tool can do, its caps, and defaults.</li>
-<li><a href="/docs/usage/permissions/">Permissions</a> — modes, rules, and trust scopes.</li>
-<li><a href="/docs/usage/configuration/">Configuration</a> — the full config schema.</li>
-<li><a href="/docs/usage/environment-variables/">Environment variables</a> — everything haxo reads from the environment.</li>
+<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/tools.md">Tools</a> — what each tool can do, its caps, and defaults.</li>
+<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/permissions.md">Permissions</a> — modes, rules, and trust scopes.</li>
+<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/configuration.md">Configuration</a> — the full config schema.</li>
+<li><a href="https://github.com/Haxford/Haxo-Agent/blob/main/environment-variables.md">Environment variables</a> — everything haxo reads from the environment.</li>
 </ul>
 
     </article>

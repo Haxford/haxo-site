@@ -74,7 +74,7 @@
   </aside>
     <article>
     <h1>Tools</h1>
-<p>haxo ships ten built-in tools. The model sees all of them on every turn; the <a href="/docs/tools/permissions/">permission engine</a> decides which run without asking. Tools that fail return an error description as their result — the loop keeps going and the model can recover.</p>
+<p>haxo ships ten built-in tools. The model sees all of them on every turn; the <a href="https://github.com/Haxford/Haxo-Agent/blob/main/permissions.md">permission engine</a> decides which run without asking. Tools that fail return an error description as their result — the loop keeps going and the model can recover.</p>
 <table>
 <thead>
 <tr>
@@ -158,7 +158,7 @@
 <ul>
 <li>Timeout: 120 s default, 600 s maximum. On timeout or abort, orphaned child processes are reaped so pipes close cleanly.</li>
 <li>Output is capped at the <strong>last</strong> 2000 lines / 50 000 characters — the tail of a failing build matters more than its head — and says so when truncated.</li>
-<li>The permission subject is the command string. Compound commands (<code>&amp;&amp;</code>, <code>||</code>, <code>;</code>, pipes, substitutions) are split and every part must be permitted — see <a href="/docs/tools/permissions/#compound-bash-commands">compound bash commands</a>.</li>
+<li>The permission subject is the command string. Compound commands (<code>&amp;&amp;</code>, <code>||</code>, <code>;</code>, pipes, substitutions) are split and every part must be permitted — see <a href="https://github.com/Haxford/Haxo-Agent/blob/main/permissions.md#compound-bash-commands">compound bash commands</a>.</li>
 </ul>
 <h2>glob</h2>
 <p>Finds files by pattern (<code>src/**/*.ts</code>), optionally rooted at a directory. Returns up to 100 paths.</p>
@@ -188,12 +188,12 @@
 <li>Permission patterns match the <strong>host</strong> part of the URL, so <code>&quot;webfetch&quot;: {&quot;github.com&quot;: &quot;allow&quot;}</code> approves every fetch to that host.</li>
 <li>In <code>plan</code> mode webfetch counts as read-only and runs without prompting; in <code>build</code> mode the default is <code>ask</code>.</li>
 </ul>
-<p>See <a href="/docs/tools/security/#untrusted-content">Security</a> for what fetched pages mean for prompt injection.</p>
+<p>See <a href="https://github.com/Haxford/Haxo-Agent/blob/main/security.md#untrusted-content">Security</a> for what fetched pages mean for prompt injection.</p>
 <h2>Adding tools</h2>
 <p>There are two routes:</p>
 <ul>
-<li><strong>As an extension</strong> — drop a <code>.ts</code> file in <code>~/.haxo/extensions/</code> that calls <code>haxo.registerTool(...)</code>; <code>/reload</code> picks it up. No rebuild, no fork. See <a href="/docs/tools/extending/#adding-a-tool">Extending → adding a tool</a> for the API and the rejection rules (built-ins win id collisions).</li>
-<li><strong>Compiled in</strong> — implement the <code>Tool</code> contract from <code>src/types/tool.ts</code> and register it in <code>allTools()</code> (<code>src/tools/index.ts</code>). The list order is stable on purpose: it is rendered ahead of the system prompt, so it must not vary between requests. See <a href="/docs/tools/architecture/">Architecture</a>.</li>
+<li><strong>As an extension</strong> — drop a <code>.ts</code> file in <code>~/.haxo/extensions/</code> that calls <code>haxo.registerTool(...)</code>; <code>/reload</code> picks it up. No rebuild, no fork. See <a href="https://github.com/Haxford/Haxo-Agent/blob/main/extending.md#adding-a-tool">Extending → adding a tool</a> for the API and the rejection rules (built-ins win id collisions).</li>
+<li><strong>Compiled in</strong> — implement the <code>Tool</code> contract from <code>src/types/tool.ts</code> and register it in <code>allTools()</code> (<code>src/tools/index.ts</code>). The list order is stable on purpose: it is rendered ahead of the system prompt, so it must not vary between requests. See <a href="https://github.com/Haxford/Haxo-Agent/blob/main/architecture.md">Architecture</a>.</li>
 </ul>
 
     </article>

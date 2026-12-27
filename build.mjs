@@ -42,17 +42,26 @@ async function fetchText(url) {
   return res.text();
 }
 
-// Rewrite relative markdown links to this site's /docs/ URLs; assets and
-// README links go to the repo.
+const GITHUB = "https://github.com/Haxford/Haxo-Agent";
+const DOCS_ROOTS = new Set(ALL.map(([s]) => s.split("/")[0]));
+
+// Rewrite relative markdown links: pages under docs/ become /docs/ URLs,
+// repo files fall back to GitHub so no link ever 404s.
 function relink(slug, html) {
   return html.replace(/\]\(([^)#\s]+)(#[^)\s]*)?\)/g, (m, href, hash = "") => {
     if (/^(https?:|mailto:|\/|#)/.test(href)) return m;
-    const base = `file:///${slug ? slug + "/" : ""}`;
-    const path = decodeURIComponent(new URL(href, base).pathname).replace(/^\//, "");
-    if (path === "README.md") return `](/${hash})`;
-    if (/\.(svg|png|jpg|gif)$/.test(path)) return `](${RAW}/docs/${path})`;
-    if (path.endsWith(".md")) return `](/docs/${path.replace(/\.md$/, "")}/${hash})`;
-    return m;
+    const base = slug ? `file:///docs/${slug}` : "file:///docs/";
+    let p = decodeURIComponent(new URL(href, base).pathname).replace(/^\//, "");
+    if (p.startsWith("docs/")) p = p.slice(5);
+    if (p === "README.md") {
+      // Anchors into the old README land on their new homes.
+      if (hash === "#first-run") return "](/docs/quickstart/)";
+      if (hash === "#documentation") return "](/docs/)";
+      return `](/${hash})`;
+    }
+    if (p.endsWith(".md") && DOCS_ROOTS.has(p.split("/")[0])) return `](/docs/${p.replace(/\.md$/, "")}/${hash})`;
+    if (/\.(svg|png|jpg|gif)$/.test(p)) return `](${RAW}/docs/${p})`;
+    return `](${GITHUB}/blob/main/${p}${hash})`;
   });
 }
 
